@@ -1,0 +1,122 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,urlcolor=blue,pdftitle={A uniform bound for linear families without a 3-crown}]{hyperref}
+\newtheorem*{theorem}{Theorem}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{#1}\quad}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\linespread{1.105}\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries A uniform bound for linear families\\[3pt] without a 3-crown\par}
+\end{center}
+A family of sets is \emph{linear} if distinct sets meet in at most one point. Call the sets lines. A 3-crown consists of three disjoint lines and a fourth meeting all three.
+\begin{theorem}
+Let $m$ lines of size $r\ge3$ on $n$ points form a linear family without a 3-crown. If $s$ points lie on at least $2r$ lines each, then
+\[
+                             2m\le3(n-s).
+\]
+\end{theorem}
+\noindent
+\href{https://arxiv.org/html/2607.16854v3#S2}{Adak and Verma, Conjecture 9}, ask whether $m\le r(n-s)/(r-1)$. This is known for \href{https://doi.org/10.37236/10775}{$r=3$} and \href{https://github.com/adamthuvesen/unknowns/tree/main/bounds/four}{$r=4$}. We treat $r\ge5$. Adak and Verma give the uniform coefficient $2-1/r$ in Theorem~6. \href{https://arxiv.org/html/2608.01568v1#S1}{Ramani, v1, Theorem 1.6}, gives $m\le (2r-1)(2r-2)n/(r(2r-2)+1)$.
+
+No smaller constant works for all ranks. For $r=3$ use the \href{https://arxiv.org/html/2607.16854v3#S5.SS2}{affine construction} on three disjoint copies of $K_4$. In each, give the three pairs of opposite edges three distinct colors. Extend each edge by the point of its color, using the same three new points in all copies. Within a copy any two triples meet. Other copies meet a given triple only at its color point. Hence there is no 3-crown, and $m=18$, $n-s=12$.
+
+For $r\ge5$ we count disjoint pairs twice. The first count gives little information when many lines meet most of the groups around a point. In that case the second count forces many intersections.
+
+\topic{Reducing the degrees.}
+Put $q=r-1$ and $u=1/q$. Mark the $s$ points of degree at least $2r$. Delete every line containing a point of degree one and charge it to such a point. A surviving line through a mark has all other original degrees at most $r$. Otherwise choose disjoint petals through a third point, then the second high point and finally the mark, all in the original family. Each earlier choice blocks at most $q$ alternatives.
+
+From now on use only the surviving lines. Write $d$ for their degrees and put $h(y)=d(y)-r$. Each unmarked point of positive degree pays $1/d$ to each of its lines. Each surviving line through a marked point has $q$ other points of degree at most $r$, so receives at least $q/r>2/3$. It suffices to show that lines with no marked point, called ordinary lines, receive at least $2/3$ on average. Assume there is at least one.
+
+\topic{The local estimate.}
+Fix $x$ on an ordinary line. Write $h=h(x)$ and $p=h/r$. Over the other points $y$ sharing an ordinary line with $x$, let $\mu,V_x$ be the mean and variance of $h(y)$. We will show
+\begin{equation}
+ \mu\le\frac{q^2}{q-1}(1-p-\varepsilon)+\frac{V_x}{q(q-1)}.
+\end{equation}
+For $h\le1$ take $\varepsilon=0$. This follows from $\mu\le q$. Otherwise all $D=r+h$ lines at $x$ are ordinary. Removing $x$ leaves $D$ disjoint groups of size $q$. For each line $f$ avoiding $x$, let its support $S_f$ be the set of groups it meets and $k_f=|S_f|$. Write
+\[
+ T=\sum_f k_f,\quad L=\sum_f k_f^2,\quad A_i=\sum_{y\text{ in group }i} h(y),\quad T_i=q^2+A_i .
+\]
+Then $T_i$ counts the lines avoiding $x$ that meet group $i$, and $T=\sum_i T_i=Dq(q+\mu)$. If $T=0$, then $\mu=-q$ and (1) holds for any $0\le\varepsilon\le1-p$. Assume $T>0$.
+\newpage
+\topic{Two counts of disjoint pairs.}
+Sum over ordered pairs of disjoint lines $f,g$ avoiding $x$. Put
+\[
+ A=\sum_{f,g}|S_f\cap S_g|,\qquad B=\sum_{f,g} k_f k_g .
+\]
+For each $i\in S_f$ and each $y$ in group $i$ outside $f$, at least $h(y)$ lines through $y$ miss $f$, since at most $r$ can hit it. All avoid $x$. Summing first over $f$, with $y$ ranging over the group points, gives
+\[
+\begin{aligned}
+ A &\ge\sum_i T_i A_i-\sum_y(d(y)-1)h(y)\\
+   &\ge Dq\big[(q-1)\mu(q+\mu)-V_x\big].
+\end{aligned}
+\]
+Indeed $\sum_i A_i^2\ge Dq^2\mu^2$ and $\sum_y h(y)^2=Dq(\mu^2+V_x)$.
+
+If disjoint $f,g$ meet a common group, their supports cover all $D$ groups. Otherwise the line of a missed group would complete a crown at the common group line. Thus $g$ meets every group missed by $f$. There are at least $h\ge2$ of these. Fix two missed groups. A choice of one point in each determines at most one $g$, leaving at most $q^2$ possibilities. Each contributes at most $k_f-h$ to $A$. Hence
+\[
+ A\le q^2\sum_f\max(0,k_f-h)\le q^2(1-p)T .
+\]
+Put $z=A/(q^2T)$ and $\delta=1-p-z\ge0$. The lower bound on $A$ gives (1) with $\varepsilon=\delta$ by division when $\mu\ge0$, and directly otherwise. Also $V_x\le q^2-\mu^2$, so $q^2z\ge q(\mu-1)$ and $\mu\le r-qp$.
+
+\topic{A lower bound on the loss.}
+Put $\gamma=\min(p,1-p)$. For $0\le k\le r$,
+\[
+ \max(0,k-h)\le (1-p)k-\gamma k(1-k/r).
+\]
+Check the two sides of $k=h$ separately. Summing gives $r-b\le r\delta/\gamma$ for $b=L/T$. On pairs contributing to $A$ the ratio $(k_f+k_g-D)/(k_f k_g)$ increases in each argument, so $A\le (1-p)B/r$.
+
+To bound $B$, count the pairs excluded because they intersect. At each group point sum $k_f$ over the lines avoiding $x$ through that point. The sums total $L$, so their squares sum to at least $L^2/(Dq)$. Each distinct pair counted there meets, and the diagonal counts $k_f^3$ instead of $k_f^2$. Consequently
+\[
+ B\le T^2-\frac{L^2}{Dq}+qL,\qquad B/T\le(q+\mu)(qD-b^2)+qb.
+\]
+Use $qD\ge r^2$, $\mu\le r-qp$, $b\le r$ and $r^2-b^2\le2r^2\delta/\gamma$. Dividing yields
+\[
+ 1-\frac{\delta}{1-p}\le\frac{B}{Trq^2}
+ \le (2-p+u)\left(p-u+\frac{2(1+u)\delta}{\gamma}\right)+u.
+\]
+\newpage
+\topic{The local improvement.} Solving for $\delta$ gives $\delta\ge\varepsilon$ for
+\[
+ \varepsilon=\max\left(0,\frac{(1-p)^2-(2p-1)u+u^2}
+ {2(1+u)(2-p+u)/\gamma+1/(1-p)}\right).
+\]
+This proves (1). The numerator equals $(1-p+u)^2-u\le1$ since $p\ge2/r>u$. Thus $\varepsilon\le1-p$, as required also when $T=0$.
+
+\topic{Averaging.}
+Choose an ordinary line uniformly and then two different points $x,y$ on it uniformly in order. Their marginal distributions agree, so $\E\mu=r\E p$. The conditional variance formula gives $\E V_x\le r^2\Var(p)$. Averaging (1) and collecting the terms in $\E p$ gives
+\[
+ (2-u^2)\E p\le 1-\E\varepsilon + u(1+u)^2\Var(p).
+\]
+The variance bound follows since $h(y)=r p(y)$ and conditioning on $x$ leaves variance $V_x$. Use $\Var(p)\le\E(p-1/2)^2$. We obtain $\E J(p)\le0$, where
+\[
+ J(p)=p-\tfrac12+
+ \frac{\varepsilon-u^2/2-u(1+u)^2(p-1/2)^2}{2-u^2}.
+\]
+It remains to show that
+\begin{equation}
+ \frac1{1+p}+\lambda J(p)>\frac23,
+\end{equation}
+where $\lambda=4/9$ except that for $q=4$ we multiply this value by $53/50$. Indeed the average payment per ordinary line is $\E[r/d(x)]=\E[1/(1+p)]$.
+
+\topic{The scalar inequality.}
+For $q\ge8$, expanding about $p=1/2$ shows that (2) is equivalent to
+\[
+ \varepsilon+\left[\frac{2-u^2}{1+p}-u(1+u)^2\right](p-1/2)^2>u^2/2 .
+\]
+The bracket exceeds $4/5$. For $|p-1/2|\ge1/10$ the square term alone suffices. Otherwise $h\ge2$, $\gamma\ge2/5$, and the fraction defining $\varepsilon$ has numerator at least $3/20$ and denominator below $13$. This too suffices since $u^2/2\le1/128$.
+
+For $4\le q\le7$, substitute $p=h/(q+1)$ for the $2q+1$ integers $-q\le h\le q$. The table gives the smallest left side of (2) minus $2/3$ for each $q$.
+\[
+\begin{array}{c|c|c}
+ q & h\text{ at minimum} & \text{minimum difference}\\ \hline
+ 4&3&24271/142987500\\
+ 5&3&31/16002\\
+ 6&4&2323861/1229582970\\
+ 7&5&2738179/742315392
+\end{array}
+\]
+All four minima are positive. This proves (2) and the theorem. \hfill$\square$
+\end{document}
