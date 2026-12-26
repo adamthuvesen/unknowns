@@ -1,11 +1,12 @@
 # Unknowns
 
-Three results in extremal combinatorics. Each has a three-page proof and a Lean 4 formalization.
+Four results in extremal combinatorics. Each has a three-page proof and a Lean 4 formalization.
 
 | Problem | Result | Proof |
 | --- | --- | --- |
 | [Graphs without a six-cycle](bounds/hexagon/) | Leading coefficient in the upper bound reduced from 0.614314… to 0.598822 | [PDF](bounds/hexagon/weighted.pdf) · [Lean](bounds/hexagon/Hexagon.lean) |
 | [3-crowns in four-element sets](bounds/four/) | Sharp factor 4/3 and all equality cases | [PDF](bounds/four/four.pdf) · [Lean](bounds/four/Four.lean) |
+| [3-crowns at every rank](bounds/uniform/) | Sharp uniform factor 3/2 for all set sizes $r\ge 3$ | [PDF](bounds/uniform/uniform.pdf) · [Lean](bounds/uniform/AllRanks.lean) |
 | [3-crowns in large sets](bounds/crown/) | Sharp leading constant of 1 as the set size grows | [PDF](bounds/crown/crown.pdf) · [Lean](bounds/crown/Limit.lean) |
 
 ## Verify
