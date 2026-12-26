@@ -1,0 +1,136 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage{color}
+\definecolor{link}{rgb}{0.09,0.33,0.55}
+\usepackage[colorlinks=true,urlcolor=link,pdftitle={Four-element sets without a 3-crown}]{hyperref}
+\newtheorem*{theorem}{Theorem}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{#1}\quad}
+\linespread{1.01}\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Four-element sets without a 3-crown\par}
+\medskip
+{\small \href{https://github.com/adamthuvesen/unknowns}{Unknowns} \enspace$\cdot$\enspace 24 December 2026 \enspace$\cdot$\enspace \href{https://github.com/adamthuvesen/unknowns/blob/main/bounds/four/Four.lean}{Lean proof}}
+\end{center}
+
+A family of sets is \emph{linear} if two distinct sets meet in at most one point. We call the sets edges. A 3-crown consists of three pairwise disjoint edges and a fourth edge meeting all three.
+
+\begin{theorem}
+Let $H$ be a linear family of $m$ four-element sets on $n$ points, with no 3-crown. Let $s$ count the points that belong to at least eight edges. Then
+\[
+                            3m\le 4(n-s).
+\]
+\end{theorem}
+
+\noindent
+This proves \href{https://arxiv.org/html/2607.16854v3\#S2}{Adak and Verma's Conjecture 9} for $r=4$. \href{https://arxiv.org/pdf/2202.08764v2\#page=4}{Zhang and Wang (Theorem 1.2)} state the upper bound $14(n-s)/9$ for the same configuration.
+
+\topic{Sharpness.}
+Use the affine-plane construction in \href{https://arxiv.org/html/2607.16854v3\#S2}{Adak and Verma, Theorem 8}. Take three disjoint affine planes of order three. Add four points shared by all three planes, one for each direction. Extend each line by its direction point. Within one plane two extended lines meet exactly once. Lines from other planes can meet a given edge only at its direction point. This proves linearity and rules out a crown. The 27 original points have degree four and the four added points have degree nine. Thus $3\cdot36=4(31-4)$.
+
+\topic{Equality cases.}
+We show below that equality forces every edge to have degrees $4,4,4,d$ with $d\ge8$, and forbids isolated points. Here is why this determines the structure. Call the degree-four points ordinary and the rest high.
+
+Take ordinary points $a,b$ on an edge $e$ with high point $x$. Each other edge $f$ through $a$ meets all three other edges through $b$. Otherwise a disjoint pair could be extended to three petals at $e$ through $x$, since the pair blocks at most six of the other edges through $x$. The three intersections use all of $f\setminus\{a\}$. Thus $a,b$ have the same neighbors outside $e$.
+
+Join ordinary points that share an edge. Adjacent points have identical closed neighborhoods of size nine and the same four high neighbors. Each component is therefore a clique of size nine. Removing the high points gives triples covering every pair in the clique once. Each high neighbor labels a partition into three triples. A triple from another partition meets each of these three once by linearity. Thus we have an affine plane of order three. Each high point lies in at least three planes since each plane contributes only three to its degree. Conversely, the construction above works with any number of planes, using four distinct direction points per plane and sharing each such point among at least three planes.
+
+\topic{How to count.}
+Write $d(v)$ for the number of edges through $v$. Give each incidence at a point of degree $d$ a weight of $2100/d$ if $d<8$ and zero otherwise. The total is at most $2100(n-s)$. Our target is $1575$ per edge. This scale gives integer weights.
+
+An edge with degrees $5,5,6,6$ gets only $1540$. We will adjust weights at points of degree six and seven without increasing their total. The key is that certain families around each such point are forced to be intersecting.
+
+\topic{The local families.}
+Fix $x$ of degree $D=6$ or $7$. Removing $x$ from its edges leaves $D$ disjoint triples $G_i$. Write $Y$ for their union. Retain the edges missing $x$ that meet at least $D-3$ triples. Each meets a triple in at most one point.
+
+For each $j$, let $B_j$ consist of the retained edges missing $G_j$, and put $b_j=|B_j|$. Any two members meet a common triple $G_i$ since $2(D-3)>D-1$. If they were disjoint, they and $G_j\cup\{x\}$ would be disjoint petals at $G_i\cup\{x\}$. Hence $B_j$ is intersecting.
+
+\newpage
+\noindent For every point $y$, let $t_y$ count retained edges through $y$, and let $p_{yj}$ count those in $B_j$. Put $S_y=\sum_j p_{yj}$ and $Q_y=\sum_j p_{yj}^2$. Counting incidences and ordered pairs of edges in each $B_j$ gives
+\[
+              \sum_y S_y=4\sum_j b_j,\qquad
+              \sum_y Q_y=\sum_j b_j(b_j+3).
+\]
+The second identity counts four points on the diagonal and one for every distinct pair.
+\topic{The adjustment.}
+Assign a value $C_x(y)$ to each $y\in Y$ and a constant $K_D$ as follows.
+\[
+\begin{array}{c|c|c}
+ D & C_x(y)&K_D\\ \hline
+ 6 & 6S_y-3t_y-Q_y &56\\
+ 7 & 15t_y-Q_y &72
+\end{array}
+\]
+Increase the weight at $x$ on the edge with triple $G_i$ by the signed amount
+\[
+             3\left(\sum_{y\in G_i} C_x(y)-K_D\right).
+\]
+We claim $\sum_{y\in Y} C_x(y)\le DK_D$, so the total weight cannot increase.
+
+For $D=7$ every retained edge lies in $Y$ and misses three triples. Thus $S_y=3t_y$. Summing gives $\sum_{y\in Y} C_x(y)=\sum_j(20b_j-b_j(b_j+3))\le72D$, since $(b-8)(b-9)\ge0$ for every integer $b$.
+
+For $D=6$, let $q$ count retained edges meeting just three triples. Each has one point outside $Y$. At such an outside point $y$, $S_y=3t_y$. Also $t_y-p_{yj}\le3$ by linearity since this counts edges through $y$ meeting $G_j$. Thus
+\[
+ Q_y=\sum_j(t_y-p_{yj})^2\le3\sum_j(t_y-p_{yj})=9t_y.
+\]
+Write $B=\sum_j b_j$. A retained edge with four points in $Y$ misses two triples, and one with three points there misses three. Hence $\sum_{y\in Y}t_y=2B-3q$ and $\sum_{y\in Y} S_y=4B-3q$. Substitution gives
+\[
+ \sum_{y\in Y} C_x(y)\le18B-\sum_j b_j(b_j+3)\le56D
+\]
+by $(b-7)(b-8)\ge0$ for integral $b$.
+
+\topic{Lower bounds on each triple.}
+Fix $y\in G_i$ and abbreviate $t=t_y$, $S=S_y$, $Q=Q_y$. We have $p_{yi}=0$. For $j\ne i$, at most three retained edges through $y$ can meet $G_j$. Each retained edge misses between $D-4$ and three triples. Consequently
+\[
+ L=\max(0,t-3)\le p_{yj}\le U=t,\qquad (D-4)t\le S\le3t .
+\]
+When we know all $p_{yj}\le3$, use $U=\min(t,3)$ instead. Summing $(p_{yj}-L)(p_{yj}-U)\le0$ over $j\ne i$ yields
+\[
+ Q\le(L+U)S-(D-1)LU .
+\]
+These bounds imply $t\le7$ for $D=6$ and $t\le6$ for $D=7$, since $(D-1)L\le3t$.
+
+The table gives lower bounds on $C_x(y)$. Substitute the upper bound for $Q$. The expression is linear in $S$, so it suffices to try $\max((D-4)t,(D-1)L)$ and $\min(3t,(D-1)U)$. We weaken some entries.
+\[
+\begin{array}{cc|rrrrrrrr}
+D&U\ \backslash\ t&0&1&2&3&4&5&6&7\\ \hline
+6&t&0&7&10&9&16&17&12&0\\
+6&\min(t,3)&0&7&10&9&19&25&24&-\\
+7&t&0&12&18&18&24&30&36&-\\
+7&\min(t,3)&0&12&18&18&30&36&36&-
+\end{array}
+\]
+\newpage
+\topic{Which row applies?}
+Write $e=G_i\cup\{x\}$. In $G_i$ call a point large if its degree is at least five. The following observations convert the table to a bound using only the degrees on $e$.
+
+\begin{enumerate}
+\item If $z\in G_i$ is large and $y\ne z$ lies in $G_i$, then $t_y=d(y)-1$. Indeed, take any edge $f\ne e$ through $y$. Some edge $g\ne e$ through $z$ misses $f$, since at most three can meet $f$ outside $e$. Every edge through $x$ must meet $f$ or $g$, or there is a crown at $e$. Together they meet all $D$ triples, both meeting $G_i$. Since $g$ meets at most four, $f$ meets at least $D-3$ and is retained.
+
+\item If at least two points in $G_i$ are large, use the row $U=\min(t,3)$ for all three points. To see this, fix $y$ and a different large $z$. For $j\ne i$, some edge $g\ne e$ through $z$ misses $G_j$. By step 1 it belongs to $B_j$. Every member of $B_j$ through $y$ meets $g$ at a different point other than $z$, so $p_{yj}\le3$.
+
+\item Suppose $y$ is the only large point and some $z\in G_i$ has degree four. By step 1 the three edges through $z$ other than $e$ are retained. Any discarded edge through $y$ other than $e$ must meet all three by the argument in step 1. Hence its three points other than $y$ lie on those edges. At least $8-D$ of its points lie outside $Y$. The three edges together have at most $3(7-D)$ points outside $Y$. Distinct discarded edges through $y$ cannot reuse those points. Thus at most one edge is discarded for $D=6$ and none for $D=7$.
+\end{enumerate}
+
+\topic{The final count.}
+Suppose all four degrees lie between one and seven. Start with the original weight $2100/d(v)$ at each point. At each point of degree six or seven, sum the table bounds for the other three points, subtract $K_D$ and multiply by three. Add this adjustment to the original weight.
+
+With at least two large points use step 2 and $t=d(y)-1$. With exactly one, use the row $U=t$ and step 1 for the other two. For the large point use the smaller bound allowed by step 3 when it applies. Use zero for any point still unassigned.
+
+For reproducibility, here are the minima over the 210 nondecreasing degree quadruples, grouped by the numbers of sixes and sevens. The smallest value is $1580$.
+\[
+\begin{array}{c|rrrrr}
+\text{sixes}\ \backslash\ \text{sevens}&0&1&2&3&4\\ \hline
+0&1680&1614&1584&1587&1632\\
+1&1613&1580&1583&1622&\\
+2&1582&1582&1618&&\\
+3&1587&1620&&&\\
+4&1628&&&&
+\end{array}
+\]
+
+Finally suppose $e$ has a point of degree at least eight. A degree-one point gives $2100$, enough even after two deductions of $216$. Otherwise the three other degrees are at most four. Indeed, if one were at least five, choose petals first through a third point, then through the point of degree at least five, then through the point of degree at least eight. Each earlier petal excludes at most three choices besides $e$. The three other points therefore give at least $3\cdot525=1575$. Summing proves $1575m\le2100(n-s)$.
+
+For equality each edge must have weight exactly $1575$. Hence it has one point of degree at least eight and three of degree four. Any isolated point would leave $2100$ unused. This proves the claims used in the equality argument. \hfill$\square$
+\end{document}

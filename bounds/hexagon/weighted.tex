@@ -1,0 +1,181 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage{color}
+\definecolor{link}{rgb}{0.09,0.33,0.55}
+\usepackage[colorlinks=true,urlcolor=link,pdftitle={Weighted paths in hexagon-free graphs}]{hyperref}
+\newtheorem*{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\linespread{1.10}\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Weighted paths in hexagon-free graphs\par}
+\medskip
+{\small \href{https://github.com/adamthuvesen/unknowns}{Unknowns} \enspace$\cdot$\enspace 24 December 2026 \enspace$\cdot$\enspace \href{https://github.com/adamthuvesen/unknowns/blob/main/bounds/hexagon/Hexagon.lean}{Lean proof}}
+\end{center}
+\begin{theorem}
+If a simple graph on $n$ vertices has no six-cycle, then its edge count $m$ satisfies
+\[
+  m\le 0.598822\,n^{4/3}+4800n.
+\]
+\end{theorem}
+This improves the coefficient $0.6143144\ldots$ of
+\href{https://arxiv.org/abs/2609.10003}{Das, Islam, Mohapatra and Sen, Theorem 1}.
+We use the orientation idea of
+\href{https://mathweb.ucsd.edu/~jverstra/final-hexagons.pdf}{F\"uredi, Naor and Verstra\"ete, \S8}.
+For related walk counts on longer cycles see
+\href{https://zenodo.org/records/25067014}{Wu and Peng, \S\S6--8}.
+Our argument weights paths by the directions of their edges and by the
+imbalance between incoming and outgoing edges at their ends.
+The only computer-assisted step is a polynomial inequality on a cube.
+
+\section*{An orientation and a short list of exceptions}
+Call a pair of distinct vertices heavy if it has at least
+five common neighbours. Call all other pairs light. For a heavy pair $x,y$ write $S_{xy}$ for its common neighbours.
+For fixed $x$, the sets $S_{xy}$ are disjoint. Indeed, a shared neighbour
+$u$ for two partners $y,z$ would give the six-cycle
+$x,a,y,u,z,b,x$ with fresh $a\in S_{xy}$ and $b\in S_{xz}$.
+There are enough choices to avoid $x,y,z,u$ and the other chosen vertex
+since each set already excludes its own pair. Thus
+$\sum_{\{x,y\}\ {\rm heavy}} |S_{xy}|\le m$.
+
+For each heavy pair direct both edges from its members to each common
+neighbour. Suppose $x\to u$ from the pair $x,y$ conflicts with $u\to x$
+from $u,z$. If $y\ne z$, fresh $a\in S_{xy}, b\in S_{uz}$ give the six-cycle
+$x,a,y,u,b,z,x$. Thus $y=z$. For fixed $x,y$, at most one $u\in S_{xy}$
+can give such a conflict at $x$, since the sets $S_{yu}$ would share $x$.
+Likewise at $y$. For each pair, mark a neighbour at a centre if the edge between them has conflicting requests.
+Resolve conflicts and orient unassigned edges arbitrarily.
+
+Exclude immediate reversals $u,x,u$ and the following two-edge paths in both directions.
+\begin{itemize}
+\setlength\itemsep{1pt}
+\item Paths closing a triangle, or with heavy endpoints.
+\item Paths on a four-cycle with neither diagonal heavy.
+\item Paths $u,x,v$ with $u,v\in S_{xy}$ for a heavy pair $x,y$ and either $u$ or $v$ marked at $x$.
+\end{itemize}
+At each centre $x$ at most $20\deg x$ walks are excluded, counting reversals.
+The neighbourhood contains no five-vertex path, hence is 3-degenerate
+by considering a longest path in each subgraph. Thus triangles cost at most $6\deg x$ ordered paths. Heavy pairs among the neighbours form a matching by disjointness and cost at most $\deg x$. Marked cases cost at most $2\sum_y |S_{xy}|\le2\deg x$,
+summing over heavy partners.
+
+For the four-cycles, fix the first edge $a,x$. If there is a cycle
+$a,x,b,y,a$, fix one. Any cycle $a,x,d,z,a$ with light diagonals must
+have $\{d,z\}\cap\{b,y\}\ne\varnothing$, or the two paths from $x$ to
+$a$ avoiding the edge $xa$ form a six-cycle. Either $d$ is one of
+$b,y$, or $z$ is one of them and $d$ is a common neighbour of the light
+pair $x,z$. This gives at most $2+2\cdot4=10$ choices of $d$ per first
+edge. Adding $\deg x$ reversals gives the stated bound.
+\newpage
+\section*{Counting paths once}
+Call a three-step walk good if both two-step pieces survive. It is
+simple, since a return after three steps closes a triangle.
+Different good paths with the same ordered ends meet internally,
+as otherwise they form a six-cycle. A shared vertex in opposite
+positions closes a triangle on two consecutive edges. Hence they share a
+first or last edge. Two different first edges force a common last edge
+on the entire family.
+
+The differing parts form a four-cycle. Their endpoints $u,v$ are
+light, so their middle vertices $x,y$ form a heavy pair. Both edges
+point out of each middle vertex since neither path was excluded for a
+mark. A third middle vertex $z$ is impossible, as $S_{xy}$ and $S_{xz}$
+would share $u$. Thus there are at most two paths per unordered pair
+of ends, counting each path in the direction of its middle edge.
+
+Write $d=2m/n$ and assume $m>0$. Choose a uniform oriented edge
+$X\to Y$, then independent uniform neighbours $U$ of $X$ and $V$ of
+$Y$. This gives the stationary simple walk $U,X,Y,V$ conditioned on
+a forward middle step. Without conditioning, each two-step piece is
+uniform over $\deg(x)^2$ possibilities given its centre $x$, of mass
+$\deg(x)/(nd)$. The exclusion bound gives failure probability at most
+$20/d$ per piece. Conditioning costs at most a factor two. Hence the
+event $G$ of a good walk satisfies $\Prob(G^c)\le80/d$.
+
+\section*{A weighted upper bound}
+Let $f(v)=(d^+(v)-d^-(v))/\deg(v)$, zero on isolates, and
+$\mu=n^{-1}\sum_v f(v)$. Put $c=0.19$, $b=0.56$ and
+\[
+ H(u,v)=1+c(f(u)+f(v))-bf(u)f(v),\qquad A=1+1_{\{U\to X\}} .
+\]
+On each paired path the centre of the differing piece must be $X$,
+since both arrows leave that centre and $X\to Y$. Thus $U\leftarrow X$ and $A=1$.
+A singleton has $A\le2$. Put $L_G=\E[AH(U,V)1_G\mid X,Y]$ and let $L$
+omit $1_G$. With $h(v)=d/\deg(v)$ on nonisolates, cancellation of the
+neighbour probabilities gives
+\[
+ \E\frac{L_G}{h(X)h(Y)}
+ \le\frac{\sum_{u,v} H(u,v)}{md^2}
+ =\frac{2n}{d^3}(1+2c\mu-b\mu^2).
+\]
+Here $0.06\le H\le1.94$ and we used both orders of each endpoint pair.
+
+Set $g(v)=1-cf(v)$. Since $\E[h(X)g(X)+h(Y)g(Y)]\le2(1-c\mu)$
+by summing over nonisolates, H\"older followed by AM--GM gives
+\[
+ \E[(g(X)g(Y)L_G)^{1/3}]
+ \le \frac{(2n)^{1/3}}d
+ \big[(1+2c\mu-b\mu^2)\E[h(X)g(X)]\E[h(Y)g(Y)]\big]^{1/3}
+ \le \frac{(2n)^{1/3}}d .
+\]
+For the last inequality, apply AM--GM to $1+2c\mu,1-c\mu,1-c\mu$.
+Their mean is one, and subtracting $b\mu^2$ from the first factor can only decrease the product.
+\newpage
+\section*{A lower bound from the two vertex types}
+Write $D=g(X)g(Y)L$. Replacing $L_G$ by $L$ in the last expectation
+costs at most $9600/d$. Indeed, $0.06\le L$, $0\le L_G\le L$ and
+$\E(L-L_G)\le4\Prob(G^c)\le320/d$. Use $(g(X)g(Y))^{1/3}\le2$ and
+\[
+ L^{1/3}-L_G^{1/3}\le (L-L_G)/L^{2/3}\le15(L-L_G).
+\]
+
+The type of a vertex consists of its $f$ value and the means of $f$
+over its incoming and outgoing neighbours, with empty means zero.
+Write the types of $X,Y$ as $(x,i,o),(y,j,q)$. Conditional on $X,Y$,
+the means of $A$, $Af(U)$ and $f(V)$ are respectively
+\[
+ a=(3-x)/2,\qquad \ell=(1-x)i+(1+x)o/2,\qquad
+ p=((1-y)j+(1+y)q)/2 .
+\]
+By independence,
+$D=(1-cx)(1-cy)[a(1+cp)+\ell(c-bp)]$.
+
+Define $T,R,S$ by these rows divided by
+$10^5$, in the basis $1,x,i,o,x^2,xi,xo,i^2,io,o^2$.
+\begin{center}\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{crrrrrrrrrr}
+$T$ &10350&21316&28356&428&1024&$-11825$&3360&$-16593$&1345&7690\\
+$R$ &11602&1054&1276&12843&$-7741$&$-1304$&$-557$&1&$-46$&$-10675$\\
+$S$ &$-16902$&12380&26205&5231&10357&2039&5231&$-7352$&0&0
+\end{tabular}
+\end{center}
+We verify $D^{1/3}\ge Q$ throughout $[-1,1]^6$, where
+\[
+ Q=1.052+\tfrac{1-x}2T(X)-\tfrac{1+y}2T(Y)
+       +(y-o)R(X)+(x-j)S(Y).
+\]
+The two $T$ terms cancel in expectation since
+$d^+(1-f)=d^-(1+f)$ at every vertex. The last two terms have mean zero
+by conditioning on $X$ and $Y$, respectively. Thus
+\[
+ 1.052\le \E D^{1/3}\le [(2n)^{1/3}+9600]/d.
+\]
+Consequently $m\le 2^{1/3}n^{4/3}/(2\cdot1.052)+4800n$, as claimed.
+
+\section*{Verifying the polynomial inequality}
+Both $D$ and $Q$ have degree at most three in each variable.
+On each box use tensor products of the cubic Bernstein basis
+$\binom3k t^k(1-t)^{3-k}$, with each coordinate rescaled to $[0,1]$.
+If every coefficient pair satisfies $D_k\ge\max(Q_k,0)^3$, the same
+holds pointwise by convexity, since the basis weights are nonnegative
+and sum to one. Otherwise bisect a coordinate and check both halves.
+
+The Lean theorem \texttt{Hexagon.bound} includes this step. Lean proves
+the coefficient identities, the midpoint subdivision rule and the box
+test. Its kernel checks all 8,966,144 integer comparisons in small
+batches, then combines the results for the 2,189 terminal boxes.
+Two exact programs repeat the check on different subdivisions.
+One converts monomials directly. The other uses interpolation.\nobreak\hfill$\square$
+\end{document}

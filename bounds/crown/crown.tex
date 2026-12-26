@@ -1,0 +1,103 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage{color}
+\definecolor{link}{rgb}{0.09,0.33,0.55}
+\usepackage[colorlinks=true,urlcolor=link,pdftitle={The 3-crown bound for large sets}]{hyperref}
+\newtheorem*{theorem}{Theorem}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{#1}\quad}
+\newcommand{\E}{\mathbb E}
+\linespread{1.12}\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries The 3-crown bound for large sets\par}
+\medskip
+{\small \href{https://github.com/adamthuvesen/unknowns}{Unknowns} \enspace$\cdot$\enspace 24 December 2026 \enspace$\cdot$\enspace \href{https://github.com/adamthuvesen/unknowns/blob/main/bounds/crown/Limit.lean}{Lean proof}}
+\end{center}
+A hypergraph is linear if two distinct edges meet in at most one vertex. A 3-crown consists of a base edge and three pairwise disjoint edges meeting it.
+
+\begin{theorem}
+Let $H$ be a linear hypergraph on $n$ vertices with $r$ vertices per edge and no 3-crown. Let $s$ count the vertices of degree at least $2r$. Uniformly in $n$,
+\[
+                     |E(H)|\le (1+o(1))(n-s)\qquad(r\to\infty).
+\]
+\end{theorem}
+\noindent
+\href{https://arxiv.org/html/2607.16854v3\#S2}{Adak and Verma, Conjecture 9}, asks for $r(n-s)/(r-1)$. Their affine-plane construction attains that bound for infinitely many $r$. \href{https://arxiv.org/html/2608.01568v2\#S10}{Ramani, Corollary 10.1}, bounds the limiting edge-to-vertex ratio by $2-c_0/2$ for an absolute $c_0>0$ and large $r$. Thus the leading constant is one. The exact bound remains open in general.
+
+The proof groups edges into families in which most pairs meet. Counting the intersections within each family gives a lower bound. Linearity gives an upper bound once we show that only a bounded number of other families matter locally.
+
+\topic{Reducing the degrees.}
+Remove in one round every edge containing an original degree-one vertex. Charge each removed edge to one such vertex. Call the $s$ vertices of degree at least $2r$ high. No surviving edge contains two high vertices. Otherwise, in the original graph choose petals through a third vertex and then through the two high vertices. The third vertex has degree at least two. Each earlier petal excludes at most $r-1$ choices besides the base.
+
+Erase all high vertices and discard isolated vertices. Edges retain at least $r-1$ vertices, so for $r\ge3$ they remain distinct. Write $m,N$ for the remaining numbers of edges and vertices. It suffices to show $m\le(1+o(1))N$ since the charged vertices are distinct and outside these $N$ vertices.
+
+\topic{What erasure preserves.}
+Call two distinct remaining edges neighbours if they meet. An edge has at most $2r^2$ neighbours. Fix an edge $e$ and a neighbour $f$. Among the other neighbours of $e$, at most $r$ met $f$ only at an erased vertex. Indeed, $f$ lost at most one vertex. Edges through that vertex meeting $e$ must meet it in distinct points by linearity.
+
+Fix $0<\alpha<1/10$ and take $r$ sufficiently large in terms of $\alpha$. Choose an edge $e$ with at least $\alpha r^2$ remaining neighbours. Stop if none exists. Write $S$ for these neighbours.
+
+If some $f\in S$ misses at least $\alpha^2r^2$ other members of $S$, let $A$ consist of those that missed $f$ even before erasure. They met pairwise originally, or two of them together with $f$ would be petals at $e$. Otherwise take $A=S$. In either case $a=|A|$ satisfies $cr^2\le a\le 2r^2$ with $c=\alpha^2/2$. In the first case each member misses at most $r$ others after erasure. In both cases each has at least $(1-2\alpha)a$ neighbours in $A$. Remove $A$ and repeat.
+\newpage
+\topic{Counting intersections.}
+Call the families just removed clusters. They are edge-disjoint. For any family $A$, let $d_A(x)$ count its edges through $x$. For the leftover family $R$, counting ordered pairs of intersecting edges, including the diagonal, gives
+\[
+  (r-1)^2 |R|^2\le N\sum_x d_R(x)^2\le N(\alpha r^2+r)|R|.
+\]
+Thus $|R|=O(\alpha N)$. For each cluster $A$ write $a=|A|$. The same count within clusters gives
+\[
+ (1-2\alpha)(m-|R|)\le Q:=\sum_x\sum_A d_A(x)^2/a .
+\]
+We will show $Q\le N+O(\alpha)(m+N)$ with absolute constants. Put
+$\tau=\alpha^3$, $\delta=\alpha^{17}$ and $\eta=\alpha^{28}$. Say $A$ is large at $x$ if $d_A(x)\ge\tau r$. All smaller terms together cost at most $\tau m/c=2\alpha m$, since $\sum_{x,A}d_A(x)\le rm$.
+
+\topic{Which clusters can be large together?}
+Fix $A$. An edge outside $A$ is weak if it meets at most $\delta r^2$ members of $A$. It contains at most $\delta r/\tau$ points where $A$ is large, by linearity. Let $T$ consist of the points where $A$ is large and at least $\tau r/2$ weak edges meet. We claim
+\[
+   |T|\le 4r/\tau^2+8r/\tau^3+8\delta r^2/\tau^4. \tag{1}
+\]
+Fix $x\in T$ and a weak edge $f$ through $x$. For each $e\in A$ through $x$ and each $y\ne x$ in $T\cap e$, consider all weak edges $g$ through $y$. They must meet $f$ in the original graph. Indeed, among the neighbours of $e$ in $A$, at most $2\delta r^2+2r$ met $f$ or $g$ originally. This is less than $(1-2\alpha)a$. A remaining neighbour would complete a crown if $f,g$ were originally disjoint.
+
+Write $b_e=|T\cap e|$. At most $r$ choices of $g$ per $e$ meet $f$ only at an erased point. There are at most $2r$ choices of $e$. Every other $g$ is one of at most $2r^2$ neighbours of $f$. All the $y$ under consideration are distinct across $e$, so any such $g$ occurs at most $\delta r/\tau$ times. Consequently
+\[
+  \frac{\tau r}{2}\sum_{e\in A:\,x\in e}(b_e-1)\le 2r^2+2\delta r^3/\tau .
+\]
+Sum over $x\in T$ and use $\sum b_e\le2r|T|$. This yields
+\[
+ (\tau r|T|)^2\le\Big(\sum b_e\Big)^2
+ \le 2r^2\sum b_e^2\le2r^2|T|(2r+4r/\tau+4\delta r^2/\tau^2),
+\]
+which proves (1).
+
+\newpage
+\topic{A bounded list for each cluster.}
+Still fixing $A$, let $k_B$ count the edges in another cluster $B$ that are not weak. Counting meetings with $A$ gives
+$\sum_{B\ne A} k_B\le 2ar^2/(\delta r^2)\le 4r^2/\delta$.
+List $A$ and all $B$ with $k_B>\eta r^2$. The list has size at most $1+4/(\delta\eta)$.
+
+If $A$ and an unlisted $B$ are both large at $x\notin T$, at least $\tau r/2$ of the $k_B$ edges pass through $x$. Any two meet at most once. Counting ordered pairs, the number of such points over all unlisted $B$ is at most
+\[
+ \sum_{B\ \mathrm{unlisted}}\frac{8k_B^2}{\tau^2r^2}
+ \le \frac{32\eta r^2}{\delta\tau^2}.
+\]
+Together with (1), this gives $O(\alpha^5r^2)$ exceptions per cluster for $r\ge\alpha^{-14}$. Over at most $m/(cr^2)$ clusters the union has size $O(\alpha^3m)$. Each point contributes at most $(2r)^2/(cr^2)=4/c$ to $Q$, so exceptions cost $O(\alpha m)$.
+
+\topic{Counting pairs within classes.}
+Group the remaining points according to their nonempty set $J$ of large clusters and the values of $d_A(x)/r$ rounded down to multiples of $\tau$ for $A\in J$. Ignore points with no large cluster. Choosing any $A\in J$ confines $J$ to its bounded list. Each coordinate has at most $1+2/\tau$ possible values. Thus there are $O_\alpha(m/r^2)$ classes.
+
+Fix a class $U$ of size $u$ and write $\mu_A$ for the mean of $d_A$ on $U$. By Cauchy--Schwarz and linearity,
+\[
+ u^2\sum_{A\in J}\mu_A^2/a
+ \le \sum_{A\in J}\sum_{e\in A}|e\cap U|^2
+ \le u^2+2ru .
+\]
+Indeed each ordered pair of distinct points occurs at most once, and each diagonal pair at most $2r$ times. The variance in each coordinate is at most $\tau^2 r^2$. Since $|J|\le 2/\tau$,
+\[
+ \sum_{x\in U}\sum_{A\in J} d_A(x)^2/a
+ \le u+2r+2\tau u/c .
+\]
+Summing gives at most $N+O(\alpha N)+O_\alpha(m/r)$. For fixed $\alpha$ the last term is at most $\alpha m$ for sufficiently large $r$. Adding the small terms and exceptions proves the claimed upper bound on $Q$. Comparing with the lower bound and letting $\alpha$ tend to zero proves the theorem. \hfill$\square$
+
+\topic{Explicit version.}
+The Lean proof gives the factor $1+2000/t$ for integers $t\ge2000$ and $r\ge t^{14}2^{KB}$, where $K=1+4t^{45}$ and $B=1+2t^3$. This threshold serves to verify the limit. It is far too large for small uniformities.
+\end{document}
