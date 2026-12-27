@@ -63,7 +63,7 @@ private theorem retained_high (uniform : ∀ e ∈ E, e.card = 4)
   exact disjoint_left.mpr fun w wf wg =>
     disjoint_left.mp d wg (mem_erase.mpr ⟨fun eq => yg (eq ▸ wg),wf⟩)
 
-private theorem inject_points {F : Finset (Finset V)} {U : Finset V}
+theorem inject_points {F : Finset (Finset V)} {U : Finset V}
     (lin : Linear E) (through : ∀ f ∈ F, f ∈ E ∧ y ∈ f)
     (out : y ∉ U) (meet : ∀ f ∈ F, ¬Disjoint f U) : F.card ≤ U.card := by
   let : Nonempty V := ⟨y⟩
