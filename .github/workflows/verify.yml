@@ -1,5 +1,12 @@
 name: Verify proofs
-on: [push, pull_request]
+
+on:
+  # Verify the PR merge result once, then verify the actual main commit.
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['**']
+  workflow_dispatch:
 
 permissions:
   contents: read
