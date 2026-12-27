@@ -1,0 +1,118 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage{color}
+\definecolor{link}{rgb}{0.09,0.33,0.55}
+\usepackage[colorlinks=true,urlcolor=link,pdftitle={Five-element sets without a 3-crown}]{hyperref}
+\newtheorem*{theorem}{Theorem}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{#1}\quad}
+\linespread{1.01}\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Five-element sets without a 3-crown\par}
+\medskip
+{\small \href{https://github.com/adamthuvesen/unknowns}{Unknowns} \enspace$\cdot$\enspace 27 December 2026 \enspace$\cdot$\enspace \href{https://github.com/adamthuvesen/unknowns/blob/main/bounds/five/Five.lean}{Lean proof}}
+\end{center}
+
+A family of sets is \emph{linear} if two distinct sets meet in at most one point. We call the sets edges. A 3-crown consists of three pairwise disjoint edges and a fourth edge meeting all three. We call the three edges petals and the fourth the base.
+
+\begin{theorem}
+Let $H$ be a linear family of $m$ five-element sets on $n$ points, with no 3-crown. Let $s$ count the points that belong to at least ten edges. Then
+\[
+                            10m\le 13(n-s).
+\]
+\end{theorem}
+
+\noindent
+Our \href{https://github.com/adamthuvesen/unknowns/blob/main/bounds/uniform/uniform.pdf}{uniform bound} gives the factor $3/2$. \href{https://arxiv.org/html/2607.16854v3\#S2}{Adak and Verma's Conjecture 9} asks for $5/4$ here. That factor would be sharp. Take four disjoint affine planes of order four and extend each line by a point for its direction, using the same five direction points for all planes. This gives $80$ edges on $69$ points, five of them of degree $16$, and $4\cdot80=5(69-5)$.
+
+\topic{How to count.}
+Write $d(v)$ for the number of edges through $v$. Give each incidence at a point of degree $d$ a weight of $\lfloor10400/d\rfloor$ if $d<10$ and zero otherwise. The total is at most $10400(n-s)$. We move weight between edges at points of degree seven, eight and nine without increasing the total, and show that each edge ends with at least $8000$. This proves the theorem.
+
+\topic{The local families.}
+Fix $x$ of degree $D\in\{7,8,9\}$. Removing $x$ from its edges leaves $D$ disjoint groups $G_i$ of four points. Write $Y$ for their union. For an edge $f$ avoiding $x$, let $k_f=|f\cap Y|$ be the number of groups it meets. Keep $f$ if $k_f\ge D-4$. Let $K$ be the set of kept edges.
+
+\smallskip\noindent
+\textbf{(A)}\enspace \emph{If kept edges $f,g$ both meet some group $G_i$ and both miss some group $G_j$, then they intersect.} Otherwise $f$, $g$ and $G_j\cup\{x\}$ would be disjoint petals on the base $G_i\cup\{x\}$.
+
+\smallskip\noindent
+Let $J(f,g)$ be the number of groups missed by both edges, and put
+\[
+ \kappa(f,g)=s_DJ(f,g)-\mu_D(k_f,k_g),
+\]
+where $s_7=7$, $s_8=s_9=1$, and $\mu_D=0$ except for the symmetric entries $\mu_7(3,3)=7$, $\mu_7(3,4)=3$ and $\mu_7(3,5)=2$. We claim $\kappa(f,g)\le0$ for disjoint $f,g$. This is clear if $J(f,g)=0$. Otherwise they share no group by (A), so $J(f,g)=D-k_f-k_g$. This is at most zero except for $D=7$ and $k_f=k_g=3$, where $\kappa=7-7=0$.
+
+Two distinct edges share at most one point and an edge has five points. Hence
+\begin{equation}\label{moment}
+ \sum_y\sum_{f,g\ni y}\kappa(f,g)=\sum_{f,g}|f\cap g|\,\kappa(f,g)\ge\sum_{f,g}\kappa(f,g)+4\sum_f\kappa(f,f).
+\end{equation}
+All sums run over $K$, and pairs are ordered. This step holds for every $\kappa$ that is nonpositive on disjoint pairs.
+
+\topic{The adjustment.}
+For a point $y$, let $t_y$ count the kept edges through $y$, and let $p_{yj}$ count those missing $G_j$. Set $Q_y=\sum_{f,g\ni y}\kappa(f,g)$. Then
+\[
+ Q_y=s_D\sum_jp_{yj}^2-\sum_{f,g\ni y}\mu_D(k_f,k_g),\qquad C_x(y)=\sum_{f\ni y}\alpha_D(k_f)-Q_y,
+\]
+with the following constants.
+\[
+\begin{array}{c|ccc|c|c|c}
+ D&\alpha_D(3)&\alpha_D(4)&\alpha_D(5)&\omega_D&q_D&\lambda_D\\ \hline
+ 7&125&115&72&85&847&1\\
+ 8&-&26&18&16&169&6\\
+ 9&-&-&28&0&240&5
+\end{array}
+\]
+Increase the weight at $x$ on the edge $G_i\cup\{x\}$ by the signed amount
+\[
+ \lambda_D\Big(\sum_{y\in G_i}C_x(y)-q_D\Big).
+\]
+The total does not increase if $\sum_{y\in Y}C_x(y)\le Dq_D$. We prove this next.
+
+\topic{Points outside the groups.}
+Let $y\notin Y$. We claim $Q_y\le\omega_Dt_y$. Write $t=t_y$ and $p_j=p_{yj}$. At most four edges through $y$ meet a given group, so $L\le p_j\le t$ with $L=\max(0,t-4)$. Summing $(p_j-L)(p_j-t)\le0$ gives
+\[
+ \sum_jp_j^2\le(L+t)P-DLt,\qquad P=\sum_jp_j=\sum_{f\ni y}(D-k_f).
+\]
+Every kept edge through $y$ has $k_f\le4$. So there are none for $D=9$. For $D=8$ all have $k_f=4$, hence $P=4t$, and the bound is at most $16t$. For $D=7$ let $a$ and $b$ of them have $k_f=3$ and $4$. The conditions $7L\le P=4a+3b$ leave finitely many pairs $(a,b)$, and the claim holds for each.
+
+\topic{The total over the groups.}
+Combine the last claim with \eqref{moment}. Each kept edge has $k_f$ points in $Y$ and $5-k_f$ outside, so
+\[
+ \sum_{y\in Y}C_x(y)\le\sum_f\big(k_f\alpha_D(k_f)+(5-k_f)\omega_D-4\kappa(f,f)\big)-\sum_{f,g}\kappa(f,g).
+\]
+Let $b_j$ count the kept edges missing $G_j$. Then $\sum_{f,g}J(f,g)=\sum_jb_j^2$ and $\sum_f(D-k_f)=\sum_jb_j$.
+
+For $D=8$ and $9$ the right side is at most $\sum_jb_j(a-b_j)$ with $a=26$ and $31$. This is at most $169D$ and $240D$ since the $b_j$ are integers.
+
+For $D=7$ set $\sigma_f=3$ if $k_f\le4$ and $\sigma_f=2$ if $k_f=5$. One checks $(7-k_f)(7-k_g)-\mu_7(k_f,k_g)=\sigma_f\sigma_g$. Put $S=\sum_f\sigma_f$. Cauchy--Schwarz gives $7\sum_jb_j^2\ge(\sum_f(7-k_f))^2$ and therefore $\sum_{f,g}\kappa(f,g)\ge S^2$. The summands in the first sum are at most $154\sigma_f$. The total is at most $154S-S^2\le77^2=7\cdot847$.
+
+\topic{Lower bounds on each group.}
+Now let $y\in G_i$. Then $p_{yi}=0$, and $L\le p_{yj}\le U$ for $j\ne i$ with $U=t$. If we know that all $p_{yj}\le4$, use $U=\min(t,4)$. The same argument gives $\sum_jp_{yj}^2\le(L+U)P-(D-1)LU$ and $(D-1)L\le P\le(D-1)U$. Trying all counts of kept edges with $k_f=3,4,5$ yields these lower bounds on $C_x(y)$.
+\[
+\begin{array}{cc|rrrrrrrrr}
+D&U\ \backslash\ t&0&1&2&3&4&5&6&7&8\\ \hline
+7&t&0&58&88&90&64&140&161&140&104\\
+7&\min(t,4)&0&58&88&90&64&178&260&280&248\\
+8&t&0&15&24&27&24&35&48&49&48\\
+8&\min(t,4)&0&15&24&27&24&43&56&63&64\\
+9&t&0&24&40&48&48&60&72&84&96\\
+9&\min(t,4)&0&24&40&48&48&72&88&96&96
+\end{array}
+\]
+We also have $t\le12$ in all cases. For $t\ge9$ the bound is $-180$ if $D=7$ and zero otherwise.
+
+\topic{Which row applies?}
+Write $e=G_i\cup\{x\}$ and let $y,z$ be distinct points of $G_i$.
+\begin{enumerate}
+\item \emph{If $d(z)\ge6$, then $t_y=d(y)-1$ and all $p_{yj}\le4$.} Take an edge $f\ne e$ through $y$. Some edge $g\ne e$ through $z$ misses $f$, since at most four can meet $f$ outside $e$. Every edge through $x$ meets $f$ or $g$, or there is a crown on the base $e$. Together they meet all $D$ groups and both meet $G_i$. Since $g$ meets at most five, $f$ meets at least $D-4$ and is kept. For the second claim let $j\ne i$. Some edge $g\ne e$ through $z$ misses $G_j$. Every edge $f\ne e$ through $y$ missing $G_j$ meets $g$, or $f$, $g$ and $G_j\cup\{x\}$ are petals on $e$. These $f$ use different points of $g$ other than $z$.
+
+\item \emph{If $d(y)\ge6$ and $d(z)=5$, then at most two edges $f\ne e$ through $y$ are dropped, and none if $D=9$.} By step 1 the four edges $g\ne e$ through $z$ are kept. A dropped $f$ meets all four by the argument in step 1. Hence its four points other than $y$ lie on them. At least $10-D$ of these points are outside $Y$. The four edges have at most $4(9-D)$ points outside $Y$, and different dropped edges share only $y$. So their number is at most $4(9-D)/(10-D)<3$.
+\end{enumerate}
+
+\topic{The final count.}
+Let $e$ have a point of degree at least ten and none of degree one. Then the other four degrees are at most five. Otherwise choose petals first through a third point, then through a point of degree at least six, then through the point of degree at least ten. Each earlier petal excludes at most four choices besides $e$. So $e$ has weight at least $4\cdot2080>8000$.
+
+In all other cases go through the degrees of $e$, treating those above nine as ten. This leaves finitely many patterns. At each point $x$ of degree seven, eight or nine, bound $C_x(y)$ for the other four points $y$. Let $r$ be the largest degree among the three remaining points. If $d(y)\ge10$ use $-180$ or zero. Otherwise, for $r\ge6$ use step 1 with $t=d(y)-1$. For $r=5$ and $d(y)\ge6$ use step 2 and the least entry it allows. In the remaining cases $C_x(y)\ge0$, since $t\le8$. Add the adjustments to the original weights.
+
+The least total is $8005$, attained at degrees $5,7,7,7,9$. Hence $8000m\le10400(n-s)$, which is the theorem. Lean checks every table and every degree pattern. \hfill$\square$
+\end{document}
