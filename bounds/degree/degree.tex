@@ -12,7 +12,7 @@
 \begin{center}
 {\LARGE\bfseries Degrees and weighted paths\\[3pt] in hexagon-free graphs\par}
 \medskip
-{\small \href{https://github.com/adamthuvesen/unknowns}{Unknowns} \enspace$\cdot$\enspace 27 December 2026 \enspace$\cdot$\enspace checked by exact computation, not yet in Lean}
+{\small \href{https://github.com/adamthuvesen/unknowns}{Unknowns} \enspace$\cdot$\enspace 27 December 2026 \enspace$\cdot$\enspace \href{https://github.com/adamthuvesen/unknowns/blob/main/bounds/degree/Bound.lean}{verified in Lean}}
 \end{center}
 \begin{theorem}
 A simple graph on $n$ vertices without a six-cycle has at most
@@ -33,70 +33,52 @@ $20\deg x$ ordered walks are excluded. Call a walk $u,x,y,v$ with $x\to y$ good 
 neither $u,x,y$ nor $x,y,v$ is excluded, and let $A=2$ if $u\to x$ and $A=1$ if $x\to u$.
 Good walks are paths, and for each unordered pair of ends the values of $A$ over all good walks sum to at most $2$.
 
-\topic{Small degrees.}
-Write $C=0.59$ and $B=21000$, and suppose the theorem fails. Take a counterexample with $n$ minimal. By [W],
-$Cn^{4/3}+Bn<0.598822\,n^{4/3}+4800n$, so $N=n^{1/3}>1.8\cdot10^6$.
-Let $\delta$ be the minimum degree and $m$ the number of edges. Deleting a vertex of degree $\delta$ gives
-\[
- Cn^{4/3}+Bn<m\le C(n-1)^{4/3}+B(n-1)+\delta .
-\]
-The left inequality gives $\delta>\tfrac43C(n-1)^{1/3}+B>0.7866N-1+B$. The right one bounds $d=2m/n$ by
-$1.18N+2B+2$. Hence $\delta-0.66\,d\ge0.0078N-0.32B-3>0$. We may therefore assume that every degree is at least $0.66\,d$, and must show $m\le Cn^{4/3}+Bn$.
-
 \topic{Counting weighted paths.}
-Put $\rho(v)=\deg(v)/d$ and $r(v)=\min(\rho(v),6)$. As in [W], let $f(v)=(d^+(v)-d^-(v))/\deg(v)$ and $\mu=n^{-1}\sum_v f(v)$.
+Let $m>0$ be the number of edges and $d=2m/n$. For a vertex $v$ of positive degree put $\rho(v)=\deg(v)/d$ and $r(v)=\min(\rho(v),6)$. As in [W], let $f(v)=(d^+(v)-d^-(v))/\deg(v)$, with $f(v)=0$ at isolated vertices, and $\mu=n^{-1}\sum_v f(v)$.
 Set
 \[
- c=0.25869,\qquad b=0.453904,\qquad H(u,v)=1+c(f(u)+f(v))-bf(u)f(v).
+ c=0.27,\qquad b=0.431,\qquad H(u,v)=1+c(f(u)+f(v))-bf(u)f(v).
 \]
-Since $2c+b<1$, we have $0<H\le 3/2$ on $[-1,1]^2$. Give the walk $u,x,y,v$ the weight
+On $[-1,1]^2$ this lies between $\eta:=1-2c-b=0.029$ and $3/2$. Give the walk $u,x,y,v$ the weight
 \[
  A\,H(u,v)\,\frac{r(x)r(y)}{\rho(x)\rho(y)} .
 \]
 The last factor is at most one. Thus the good walks have total weight at most
-$\sum_{u,v}H(u,v)=n^2h$, where $h=1+2c\mu-b\mu^2\ge\eta:=1-2c-b=0.028716$.
+$\sum_{u,v}H(u,v)=n^2h$, where $h=1+2c\mu-b\mu^2\ge\eta$.
 
 For an edge $x\to y$ let $L$ be the mean of $A\,H(u,v)$ over independent uniform neighbours $u$ of $x$ and $v$ of $y$. All walks through $x\to y$ have total weight $d^2r(x)r(y)L$. An excluded walk $u,x,y$ extends to $v$ in $\deg(y)$ ways, of total weight at most $3\deg(y)r(y)/\rho(y)\le18d$. The same holds for $x,y,v$. There are at most $2\cdot20\cdot2m$ such walks, so
 \begin{equation}
  d^2\sum_{x\to y}r(x)r(y)L\le n^2h+1440\,md .
 \end{equation}
-\newpage
+
 \topic{The local inequality.}
 Let $i(v),o(v)\in[-1,1]$ be the means of $f$ over the in-neighbours and the out-neighbours of $v$, zero if there are none. For an edge $X\to Y$ write $(x,r,i,o)$ for the values of $f,r,i,o$ at $X$ and $(y,s,j,q)$ for those at $Y$. As in [W],
 \[
  L=a(1+cp)+\ell(c-bp),\quad a=\tfrac{3-x}2,\quad \ell=(1-x)i+\tfrac{1+x}2o,\quad p=\tfrac{(1-y)j+(1+y)q}2 .
 \]
-Put $\Lambda=1/(4C^3)$, $\mu_0=0.055$, $N_0=2.472206$ and
+Put $\Lambda=1/(4\cdot0.59^3)$ and
 \[
- N(x)=N_0-2\Lambda(c-b\mu_0)x,\qquad P=N_0+\Lambda(1+b\mu_0^2).
+ N(x)=2.4804-0.6\,x,\qquad D=1.2189 .
 \]
-Here $N\ge0$ on $[-1,1]$. Divide $[0.66,\infty)$ into the classes
-$[0.66,1.4]$, $[1.4,2.5]$, $[2.5,6]$ and $[6,\infty)$. Define a function $\kappa$ of the degree by
-\[
- \kappa(\rho)=1-t+t^2-t^3\ (t=\rho-1),\qquad \frac2z-\frac{\rho}{z^2}\ (z=1.87),\qquad \frac2z-\frac{\rho}{z^2}\ (z=3.87),\qquad 0
-\]
-in the four classes. Then $\kappa(\rho)\le1/\rho$. In the first class the difference is $t^4/\rho$, in the next two it is $(\rho-z)^2/(\rho z^2)$.
-
-The file \texttt{certificate.json.gz} lists polynomials $T,R,S$ in $(x,r,i,o)$, one set per class. The polynomial $T$ has degree two in $(i,o)$, $R$ is affine in $(i,o)$ and $S$ is affine in $(i,o)$. The coefficients of these are polynomials of total degree at most three in $x$ and $r$. In the last class they depend on $x$ only. We verify that, for all values in $[-1,1]$ and all pairs of classes,
+Then $N>0$ on $[-1,1]$, and $D+0.6\mu\ge\Lambda(1+2c\mu-b\mu^2)$ for every real $\mu$. We construct functions $T,R,S$ and $\kappa$ of the vertex data $(f,\rho,i,o)$ with $\kappa\rho\le1$, such that every pair of vertex data satisfies
 \begin{equation}
 \begin{aligned}
- rsL+\tfrac12N(x)\kappa(X)+\tfrac12N(y)\kappa(Y)-P\;&\\
+ rsL+\tfrac12N(x)\kappa(X)+\tfrac12N(y)\kappa(Y)-2.4804-D\;&\\
  {}+(1-x)T(X)-(1+y)T(Y)+(y-o)R(X)+(x-j)S(Y)&\ge0 .
 \end{aligned}
 \end{equation}
+The low degrees need no separate argument, because $\kappa$ is large there.
 
 \topic{Summing over the edges.}
-The terms with $T$ cancel, since $d^+(1-f)=d^-(1+f)$ at every vertex. The sums of $(y-o)R(X)$ over the edges leaving $X$ and of $(x-j)S(Y)$ over the edges entering $Y$ vanish. Because $N\ge0$ and $\kappa\le1/\rho$,
+The terms with $T$ cancel, since $d^+(1-f)=d^-(1+f)$ at every vertex. The sums of $(y-o)R(X)$ over the edges leaving $X$ and of $(x-j)S(Y)$ over the edges entering $Y$ vanish. Because $N\ge0$ and $\kappa\rho\le1$,
 \[
  \sum_{X\to Y}\tfrac12\big(N(x)\kappa(X)+N(y)\kappa(Y)\big)
- \le\tfrac12\sum_v\deg(v)\frac{N(f(v))}{\rho(v)}
- =m\big(N_0-2\Lambda(c-b\mu_0)\mu\big).
+ =\tfrac d2\sum_v\rho(v)\kappa(v)N(f(v))
+ \le\tfrac d2\sum_vN(f(v))
+ =m\big(2.4804-0.6\,\mu\big).
 \]
 Hence (2) gives
-\[
- \sum_{x\to y}r(x)r(y)L\ge m\Lambda\big(1+b\mu_0^2+2(c-b\mu_0)\mu\big)
- =m\Lambda\big(h+b(\mu-\mu_0)^2\big)\ge m\Lambda h .
-\]
+$\sum_{x\to y}r(x)r(y)L\ge m(D+0.6\mu)\ge m\Lambda h$.
 Insert this in (1), divide by $h\ge\eta$ and use $m=nd/2$. This yields
 $\Lambda d^3\le2n+1440d^2/\eta$, so
 \[
@@ -104,15 +86,22 @@ $\Lambda d^3\le2n+1440d^2/\eta$, so
  m\le0.59\,n^{4/3}+\frac{720}{\eta\Lambda}\,n .
 \]
 The last coefficient is below $21000$. This proves the theorem, given (2).\hfill$\square$
-\newpage
+
+\topic{The multipliers.}
+Nothing in the summation asks $T,R,S$ to be continuous. We cut the range of $x$ at $-0.25$ and $0.35$, and the range of $\rho$ at
+\begin{gather*}
+ 0.25,\ 0.33,\ 0.43,\ 0.55,\ 0.67,\ 0.72,\ 0.77,\ 0.82,\ 0.87,\ 0.92,\ 0.97,\\ 1.02,\ 1.08,\ 1.16,\ 1.3,\ 1.6,\ 2.2,\ 3.4,\ 6 .
+\end{gather*}
+This gives $60$ cells. On each cell $T$ has degree two in $(i,o)$, while $R$ and $S$ are affine in $(i,o)$. The coefficients of $T$ are affine in $x$ and in $r$, separately. Those of $R$ and $S$ have degree two in $x$ and one in $r$. For $\rho\le6$ the function $\kappa$ is affine on each cell and lies below $1/\rho$: a line $\alpha-\beta\rho$ with $\beta>0$ does so when $\alpha^2\le4\beta$. For $\rho\ge6$ we take $\kappa=0$.
+
 \topic{Verifying the local inequality.}
-For fixed $x,r,y,s$ the left side of (2) is a quadratic form $w^{T}Mw$ in $w=(1,i,o,j,q)$. The entries of $M$ are polynomials of degree at most four in $x,y$ and three in $r,s$. On a box, write $M$ in the tensor Bernstein basis. Its coefficients are symmetric $5\times5$ matrices $M_k$, and the basis functions are nonnegative with sum one. It suffices that each $w^{T}M_kw$ is positive for $|i|,|o|,|j|,|q|\le1$. For this we give $\lambda\in[0,\infty)^4$ such that
+Fix a pair of cells. For given $x,r,y,s$ the left side of (2) is a quadratic form $w^{T}Mw$ in $w=(1,i,o,j,q)$. The entries of $M$ have degree at most two in $x$ and in $y$ and one in $r$ and in $s$. In the tensor Bernstein basis of the pair, $M$ has $36$ coefficients $M_k$, and the basis functions are nonnegative with sum one. It suffices that each $w^{T}M_kw$ is nonnegative for $|i|,|o|,|j|,|q|\le1$. For this we give $\lambda\in[0,\infty)^4$ such that
 \[
  M_k+\operatorname{diag}(-\lambda_1-\lambda_2-\lambda_3-\lambda_4,\ \lambda_1,\lambda_2,\lambda_3,\lambda_4)
 \]
 is positive definite. Added to $w^TM_kw$, this diagonal contributes $\sum_t\lambda_t(w_t^2-1)\le0$.
 
-The certificate splits the sixteen pairs of classes into $25{,}278$ boxes, by repeated bisection, and lists the vectors $\lambda$ for each box. The program \texttt{check.py} builds $M$ in rational arithmetic, checks that the boxes cover everything, and tests all $400$ matrices in every box with integer elimination. It shares no code with the floating-point search that found the certificate.
+All data are integers after scaling. The Lean kernel tests the $3600\cdot36=129{,}600$ matrices by symmetric elimination. Lean also proves that the cells cover all vertex data, that these tests imply (2), and that (2) implies the theorem. A floating-point search found the table, and nothing about that search is trusted.
 
 \section*{Where the path count stops}
 How far can this count be pushed? Divide the vertices into classes with shares $p_1,\dots,p_k$ and let $M_{st}n^{4/3}$ edges point from class $s$ to class $t$. If the edges are spread evenly, the walks $u,x,y,v$ of [W] with $u$ in class $s$ and $v$ in class $t$ have total $A$-weight $W_{st}n^2$, up to lower order terms, where

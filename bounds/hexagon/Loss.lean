@@ -51,12 +51,12 @@ private theorem twoDegrees (e : E)
   simp only [← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.sum_mul, da, db, choices]
   field_simp
 
-private theorem nonnegativeFlag (p : Prop) : 0 ≤ flag p := by
+theorem nonnegativeFlag (p : Prop) : 0 ≤ flag p := by
   unfold flag
   split <;> norm_num
 
 omit [Fintype V] in
-private theorem discard (ed : Edges adj arrow X Y) (e : E) (u v : V) :
+theorem discard (ed : Edges adj arrow X Y) (e : E) (u v : V) :
     allMass X Y e u v - mass adj arrow (X e) (Y e) u v ≤
     2 * (bad adj (X e) u (Y e) * adjW adj (Y e) v +
       adjW adj (X e) u * bad adj (Y e) (X e) v) := by

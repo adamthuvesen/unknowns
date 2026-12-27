@@ -10,7 +10,7 @@ crown:
     bash bounds/crown/verify.sh
 
 bounds-setup:
-    cd bounds && lake exe cache get $(awk '/^import Mathlib[.]/ {print $2}' four/*.lean crown/*.lean uniform/*.lean hexagon/*.lean | sort -u)
+    cd bounds && lake exe cache get $(awk '/^import Mathlib[.]/ {print $2}' four/*.lean crown/*.lean uniform/*.lean hexagon/*.lean degree/*.lean | sort -u)
 
 hexagon:
     bash bounds/verify.sh
@@ -23,4 +23,4 @@ uniform:
 
 degree:
     uv run --no-project python bounds/degree/wall.py
-    uv run --no-project python bounds/degree/check.py
+    bash bounds/degree/verify.sh
