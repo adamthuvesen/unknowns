@@ -1,7 +1,7 @@
 check:
     uv run --no-project python bounds/hexagon/replay.py
 
-verify: four crown uniform hexagon crosscheck
+verify: four crown uniform hexagon crosscheck degree
 
 four:
     bash bounds/four/verify.sh
@@ -20,3 +20,7 @@ crosscheck:
 
 uniform:
     bash bounds/uniform/verify.sh
+
+degree:
+    uv run --no-project python bounds/degree/wall.py
+    uv run --no-project python bounds/degree/check.py
