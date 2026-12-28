@@ -6,7 +6,7 @@ $$
 10m \le 13(n-s).
 $$
 
-This lowers the factor 3/2 of our [uniform bound](../uniform/) to 1.3 for sets of size five. [Adak and Verma’s Conjecture 9](https://arxiv.org/html/2607.16854v3#S2) asks for 5/4, which would be sharp. That case remains open. We prove it [under a condition](../quarter/) on points in seven or eight sets.
+This lowers the factor 3/2 of our [uniform bound](../uniform/) to 1.3 for sets of size five. [Adak and Verma’s Conjecture 9](https://arxiv.org/html/2607.16854v3#S2) asks for the sharp factor 5/4. We prove that [separately](../quarter/), with a large computer-found certificate. The proof here is shorter and gives a weaker factor.
 
 [Proof](five.pdf) · [TeX](five.tex) · [Lean theorem](Five.lean)
 

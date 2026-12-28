@@ -7,7 +7,10 @@ deps=$(lake env printenv LEAN_PATH)
 export LEAN_PATH="$out:$deps"
 lean --version
 modules=(crown.Petals four.Definitions four.Support
-         quarter.Reduction quarter.Frame quarter.Twelve quarter.Nine quarter.Quarter)
+         quarter.Reduction quarter.Frame quarter.Twelve quarter.Nine
+         quarter.Gram quarter.Kernel quarter.Positive quarter.Check quarter.Counts quarter.Bound
+         quarter.Chart quarter.Local quarter.Load quarter.Seven quarter.Eight
+         quarter.Quarter quarter.Sharp)
 for name in "${modules[@]}"; do
   echo "Checking $name"
   path=${name//./\/}
