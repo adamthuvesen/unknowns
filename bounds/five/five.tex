@@ -24,7 +24,7 @@ Let $H$ be a linear family of $m$ five-element sets on $n$ points, with no 3-cro
 \end{theorem}
 
 \noindent
-Our \href{https://github.com/adamthuvesen/unknowns/blob/main/bounds/uniform/uniform.pdf}{uniform bound} gives the factor $3/2$. \href{https://arxiv.org/html/2607.16854v3\#S2}{Adak and Verma's Conjecture 9} asks for $5/4$ here. That factor would be sharp. Take four disjoint affine planes of order four and extend each line by a point for its direction, using the same five direction points for all planes. This gives $80$ edges on $69$ points, five of them of degree $16$, and $4\cdot80=5(69-5)$.
+Our \href{https://github.com/adamthuvesen/unknowns/blob/main/bounds/uniform/uniform.pdf}{uniform bound} gives the factor $3/2$. \href{https://arxiv.org/html/2607.16854v3\#S2}{Adak and Verma's Conjecture 9} asks for $5/4$ here. That factor would be sharp, by the construction in \href{https://arxiv.org/html/2607.16854v3\#S2}{Theorem 8 of their paper}. Take four disjoint affine planes of order four and extend each line by a point for its direction, using the same five direction points for all planes. This gives $80$ edges on $69$ points, five of them of degree $16$, and $4\cdot80=5(69-5)$.
 
 \topic{How to count.}
 Write $d(v)$ for the number of edges through $v$. Give each incidence at a point of degree $d$ a weight of $\lfloor10400/d\rfloor$ if $d<10$ and zero otherwise. The total is at most $10400(n-s)$. We move weight between edges at points of degree seven, eight and nine without increasing the total, and show that each edge ends with at least $8000$. This proves the theorem.

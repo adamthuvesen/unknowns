@@ -25,7 +25,7 @@ Let $H$ be a linear family of $m$ five-element sets on $n$ points, with no 3-cro
 \end{theorem}
 
 \noindent
-This is \href{https://arxiv.org/html/2607.16854v3\#S2}{Adak and Verma's Conjecture 9} for five-element sets. The factor $5/4$ is sharp. Take four disjoint affine planes of order four and extend each line by a point for its direction, using the same five direction points for all planes. This gives $80$ edges on $69$ points, five of them of degree $16$, and $4\cdot80=5(69-5)$. Two of these edges are disjoint exactly if they differ in both plane and direction. So three petals lie in three planes and have three directions, and an edge meets at most two of them.
+This is \href{https://arxiv.org/html/2607.16854v3\#S2}{Adak and Verma's Conjecture 9} for five-element sets. The factor $5/4$ is sharp, by the construction in \href{https://arxiv.org/html/2607.16854v3\#S2}{Theorem 8 of their paper}. Take four disjoint affine planes of order four and extend each line by a point for its direction, using the same five direction points for all planes. This gives $80$ edges on $69$ points, five of them of degree $16$, and $4\cdot80=5(69-5)$. Two of these edges are disjoint exactly if they differ in both plane and direction. So three petals lie in three planes and have three directions, and an edge meets at most two of them.
 
 The proof moves weight between edges and points until one inequality at each point of degree seven, eight or nine is left. Degree nine is a short case analysis. Degrees seven and eight use a positive semidefinite kernel with integer coefficients that a computer found. Two steps are finite checks. They are marked \textbf{[check]}, and Lean carries them out in exact arithmetic.
 
