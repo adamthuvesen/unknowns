@@ -1,0 +1,221 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage{color}
+\definecolor{link}{rgb}{0.09,0.33,0.55}
+\usepackage[colorlinks=true,urlcolor=link,linkcolor=link,pdftitle={The sharp bound for five-element sets without a 3-crown}]{hyperref}
+\newtheorem*{theorem}{Theorem}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{#1}\quad}
+\newcommand{\lean}[1]{\href{https://github.com/adamthuvesen/unknowns/blob/main/bounds/quarter/#1.lean}{#1}}
+\linespread{1.0}\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries The sharp bound for five-element sets\\[2pt] without a 3-crown\par}
+\medskip
+{\small \href{https://github.com/adamthuvesen/unknowns}{Unknowns} \enspace$\cdot$\enspace 28 December 2026 \enspace$\cdot$\enspace \href{https://github.com/adamthuvesen/unknowns/blob/main/bounds/quarter/Quarter.lean}{Lean proof}}
+\end{center}
+
+A family of sets is \emph{linear} if two distinct sets meet in at most one point. We call the sets edges. A 3-crown consists of three pairwise disjoint edges and a fourth edge meeting all three. We call the three edges petals and the fourth the base.
+
+\begin{theorem}
+Let $H$ be a linear family of $m$ five-element sets on $n$ points, with no 3-crown. Let $s$ count the points that belong to at least ten edges. Then
+\[
+                            4m\le 5(n-s).
+\]
+\end{theorem}
+
+\noindent
+This is \href{https://arxiv.org/html/2607.16854v3\#S2}{Adak and Verma's Conjecture 9} for five-element sets. The factor $5/4$ is sharp. Take four disjoint affine planes of order four and extend each line by a point for its direction, using the same five direction points for all planes. This gives $80$ edges on $69$ points, five of them of degree $16$, and $4\cdot80=5(69-5)$. Two of these edges are disjoint exactly if they differ in both plane and direction. So three petals lie in three planes and have three directions, and an edge meets at most two of them.
+
+The proof moves weight between edges and points until one inequality at each point of degree seven, eight or nine is left. Degree nine is a short case analysis. Degrees seven and eight use a positive semidefinite kernel with integer coefficients that a computer found. Two steps are finite checks. They are marked \textbf{[check]}, and Lean carries them out in exact arithmetic.
+
+\topic{Weights.}
+The \emph{degree} $d(v)$ of a point $v$ is the number of edges through it. Call $v$ \emph{rich} if $d(v)\ge6$. For a set $L$ of points and a number $b$, the \emph{load} of $L$ is
+\[
+ \ell_b(L)=\sum_{\substack{y\in L\\ d(y)\le5}}(d(y)-5)\;+\;
+ \begin{cases} b&\text{if $L$ has no rich point,}\\ 0&\text{if it has exactly one,}\\
+ \sum_{y\in L\text{ rich}}(\min(d(y),8)-5)&\text{if it has at least two.}\end{cases}
+\]
+For a point $x$ on an edge $e$ put $q_x(e)=\beta(d(x))-R_x(e)$. Here $\beta(d)=288-1800/d$ for $d\le6$, and
+\[
+ \beta(7)=\beta(8)=108,\qquad \beta(9)=168,\qquad \beta(d)=288\ \text{ for } d\ge10.
+\]
+The rebate $R_x(e)$ is $18\,\ell_{-10}(e\setminus x)$ if $d(x)=7$, it is $15\,\ell_{-12}(e\setminus x)$ if $d(x)=8$, and it is $60$ times the number of rich points of $e\setminus x$ if $d(x)=9$. Otherwise it is zero. We show that
+\begin{equation}\label{two}
+ \sum_{x\in e}q_x(e)\le0\ \text{ for each edge }e,\quad\
+ \sum_{e\ni x}q_x(e)\ge288\,d(x)-1800\,[d(x)\le9]\ \text{ for each point }x.
+\end{equation}
+Here $[d(x)\le9]$ is $1$ if $d(x)\le9$ and $0$ otherwise. Summing over all edges and over all points gives $288\cdot5m-1800(n-s)\le0$, which is the theorem.
+
+\topic{The edges.}
+Let $e$ have a point of degree at least ten and none of degree one. Then its other four points are not rich. Otherwise choose petals first through a third point, then through a rich point, then through the point of degree at least ten. Each earlier petal excludes at most four choices besides $e$, so there is a crown with base $e$. The first sum in \eqref{two} only depends on the five degrees, and degrees above ten act like ten. This leaves $1542$ multisets of five degrees from $1$ to $10$. The sum is never positive \textbf{[check]}. It is zero for example at the degrees $5,5,5,5,7$ and $6,6,6,8,8$.
+
+\topic{The points.}
+If $1\le d(x)\le6$ or $d(x)\ge10$, the second part of \eqref{two} holds with equality. If $d(x)=0$, it holds trivially. For the other degrees it is equivalent to the following three claims.
+\begin{equation}\label{local}
+\begin{aligned}
+ d(x)=7:&\quad \textstyle\sum_{e\ni x}\ell_{-10}(e\setminus x)\le30,\\
+ d(x)=8:&\quad \textstyle\sum_{e\ni x}\ell_{-12}(e\setminus x)\le24,\\
+ d(x)=9:&\quad \text{at most $12$ points $y\ne x$ on edges through $x$ are rich.}
+\end{aligned}
+\end{equation}
+
+\topic{Lines.}
+Fix $x$ of degree $D\in\{7,8,9\}$. Removing $x$ from its edges leaves $D$ disjoint sets of four points. We call them the \emph{lines} $G_1,\dots,G_D$. An edge that avoids $x$ meets each line in at most one point. We use the following fact throughout.
+
+\smallskip\noindent
+\textbf{(A)}\enspace \emph{Let two edges $f,g$ avoid $x$. If both meet a line $G_i$ and both miss a line $G_j$, then they intersect.} Otherwise $f$, $g$ and $G_j\cup\{x\}$ would be disjoint petals on the base $G_i\cup\{x\}$.
+
+\section*{Degrees seven and eight}
+
+Let $D\in\{7,8\}$, with $b=-10$ for $D=7$ and $b=-12$ for $D=8$. For an edge $f$ avoiding $x$ let $k_f$ be the number of lines it meets. So $f$ has $5-k_f$ points off the lines. Call $f$ \emph{large} if $k_f\ge3$ and \emph{small} otherwise. For two edges let $s(f,g)$ be the number of lines that both meet. Call $f$ and $g$ \emph{forced} if some line meets both, some line is missed by both, and they have no common point on a line. By (A) they then share a point off the lines.
+
+\topic{Rules for large edges.}
+Let $f,g,h$ be three different large edges.
+\begin{enumerate}\itemsep0pt
+\item $f$ and $g$ share at most one point.
+\item If $f,g$ are forced, then $k_f\ne5$ and $k_g\ne5$.
+\item If $k_f=4$ and $f$ is forced with both $g$ and $h$, then $g$ and $h$ share no point on a line. They already share the one point of $f$ off the lines.
+\item If $k_f=3$, then $\sum_gs(f,g)\le18$, where $g$ runs over the large edges forced with $f$. To see this, take such a $g$ and a line $G_i$ that both meet. Let $y$ be the common point of $f$ and $g$ off the lines, and let $u$ be the point of $g$ on $G_i$. There are two choices for $y$. Since $u\notin f$, there are $3\cdot3$ choices for $u$. The pair $(y,u)$ determines $G_i$ and $g$.
+\end{enumerate}
+
+\topic{Small edges.}
+Call a line \emph{bad} if a small edge meets it. For each bad line $G_i$ fix a small edge $e_i$ that meets it, and let $p_i$ be the common point.
+\begin{enumerate}\itemsep0pt\setcounter{enumi}{4}
+\item \emph{Every point $q\ne p_i$ of $G_i$ has degree at most five.} Otherwise at least five edges other than $G_i\cup\{x\}$ pass through $q$, and one of them, $g$, misses the four points of $e_i$ other than $p_i$. It also misses $p_i$ and $x$. So $g$ and $e_i$ are disjoint. They meet the common line $G_i$ and at most $2+5-1<D$ lines in total. This contradicts (A).
+\item \emph{At most $12$ large edges meet $G_i$ in a point other than $p_i$.} By rule 5 each of the three points lies on at most four edges besides $G_i\cup\{x\}$.
+\item \emph{If $g\ne h$ are edges with $k_g=k_h=5$ that meet $G_i$ in points other than $p_i$, then they share exactly one point on the lines, and it is not on $G_i$.} As in rule 5, (A) shows that $g$ meets $e_i$. All points of $g$ are on lines and $g$ misses $p_i$. So $g$ contains the other point of $e_i$ on a line. The same holds for $h$.
+\end{enumerate}
+
+\topic{Words.}
+Number the points of each line from $1$ to $4$. An edge $f$ avoiding $x$ becomes a word of length $D$. Its symbol at position $i$ is the number of the point of $f$ on $G_i$, or $0$ if $f$ misses $G_i$. For each bad line $G_i$ we also take the \emph{virtual word} $v_i$. Its symbol at position $i$ is the number of $p_i$, and all its other symbols are $0$. Let $W$ be the set of the words of all large edges and all virtual words. Different large edges have different words by rule 1, so we can treat a large edge and its word as the same. We use $k_f$ and $s(f,g)$ for all words of $W$, so $k_f=1$ for a virtual word. Give each word a value. For a large edge let $\nu(f)=k_f$. For a virtual word let
+\[
+ \nu(v_i)=\gamma-t_i-\sigma u_i,
+\]
+where $t_i$ large edges contain $p_i$ and $u_i$ large edges meet $G_i$ in another point. The constants, and two more that we need below, are
+\[
+\begin{array}{c|ccccc}
+ D&b&\gamma&\sigma&\mu&\lambda\\ \hline
+ 7&-10&6&1/6&0.0914\ldots&0.2806\ldots\\
+ 8&-12&4&0&0.0578\ldots&0.5052\ldots
+\end{array}
+\]
+
+\topic{Values bound loads.}
+Let $N_i$ be the number of large edges that meet $G_i$. We claim that
+\begin{equation}\label{line}
+ \ell_b(G_i)+16\le N_i+\nu(v_i),
+\end{equation}
+where the last term is left out if $G_i$ is not bad.
+\begin{itemize}\itemsep0pt
+\item If $G_i$ is not bad, all edges through its points other than $G_i\cup\{x\}$ are large. Hence $N_i=\sum_{y\in G_i}(d(y)-1)$. Since $\ell_b(G_i)\le\sum_{y\in G_i}(d(y)-5)$, the claim follows.
+\item If $G_i$ is bad, the right side is $t_i+u_i+\nu(v_i)=\gamma+(1-\sigma)u_i$. If $p_i$ is not rich, then by rule 5 no point of $G_i$ is rich. So $\ell_b(G_i)\le b$, and $b+16=\gamma$.
+\item Let $G_i$ be bad and $p_i$ rich. Then $p_i$ is the only rich point. No small edge meets $G_i$ in a point $q\ne p_i$, since the proof of rule 5 for this edge would give $d(p_i)\le5$. Hence $u_i=\sum_{q\ne p_i}(d(q)-1)$ and $\ell_b(G_i)=u_i-12$. The claim becomes $\sigma u_i\le\gamma-4$, which holds by rule 6.
+\end{itemize}
+We have $\sum_iN_i=\sum_fk_f$ over the large edges. Summing \eqref{line} over all lines gives $\sum_i\ell_b(G_i)+16D\le\sum_{f\in W}\nu(f)$. So the first two claims in \eqref{local} follow from
+\begin{equation}\label{value}
+ \sum_{f\in W}\nu(f)<143\ \text{ for }D=7,\qquad \sum_{f\in W}\nu(f)<153\ \text{ for }D=8,
+\end{equation}
+because loads are integers, $143=16\cdot7+31$ and $153=16\cdot8+25$.
+
+\topic{The three-point bound.}
+Let $o$ be the word with all symbols $0$. We use a kernel $K(f,g,h)$ on words of length $D$, given below, with these properties.
+\begin{enumerate}\itemsep0pt
+\item[(K1)] $\sum_{g,h\in U}K(f,g,h)\ge0$ for every word $f$ and every finite set $U$ of words.
+\item[(K2)] $K(f,g,h)+K(g,h,f)+K(h,f,g)\le0$ for any three different words of $W$.
+\item[(K3)] Let $\Phi(f,g)=K(f,f,g)+K(f,g,f)+K(g,f,f)+K(o,f,g)$. For any two different words of $W$ we have $\Phi(f,g)+\Phi(g,f)\le\Gamma(f,g)+\Gamma(g,f)$. Here $\Gamma(f,g)=0$ except in two cases. If $f=v_i$ is virtual and $g$ is a large edge that meets $G_i$, it is $1$ if $g$ contains $p_i$ and $\sigma+\lambda$ if not. If $f,g$ are large and forced and $k_f=3$, it is $\mu\,s(f,g)$.
+\item[(K4)] $K(f,f,f)+K(o,f,f)+K(o,o,f)+K(o,f,o)\le-c(f)$ for each word $f$ of $W$. Here $c(f)=\gamma+12\lambda$ if $f$ is virtual, $c(f)=3+18\mu$ if $k_f=3$, and $c(f)=k_f$ if $k_f$ is $4$ or $5$.
+\item[(K5)] $K(o,o,o)=142.9500\ldots$ for $D=7$, and $K(o,o,o)=152.7000\ldots$ for $D=8$.
+\end{enumerate}
+Apply (K1) to each $f\in W$ with $U=W$, and to $o$ with $U=W\cup\{o\}$. Add everything up. The triples of three different words of $W$ contribute at most zero by (K2). The remaining terms are the ones in (K3), (K4) and (K5), so
+\[
+ 0\le K(o,o,o)+\sum_{f\in W}\Big(\sum_{g\in W,\,g\ne f}\Gamma(f,g)-c(f)\Big)\le K(o,o,o)-\sum_{f\in W}\nu(f).
+\]
+The last step holds for each $f$ separately. For a virtual word the bracket is $t_i+(\sigma+\lambda)u_i-\gamma-12\lambda$, which is at most $-\nu(v_i)$ by rule 6. For $k_f=3$ it is at most $18\mu-3-18\mu=-3$ by rule 4. For $k_f=4,5$ it is $-k_f$. With (K5) this proves \eqref{value}.
+
+\topic{The kernel.}
+Fix $f$. Let $I$ be the set of its nonzero positions and $J$ the set of the others, with $|I|=k$ and $|J|=j$. For a word $g$ let $A_0(g)$ be the set of $i\in I$ with $g_i=f_i$. Let $A_1(g)$ be the set of $i\in I$ with $g_i\ne0$ and $g_i\ne f_i$, and let $A_2(g)$ be the set of $i\in J$ with $g_i\ne0$. Put $a_\varepsilon=|A_\varepsilon(g)|$ and $a'_\varepsilon=|A_\varepsilon(h)|$. For $\varepsilon,\delta\in\{0,1\}$ let
+\begin{align*}
+ V_{\varepsilon\delta}&=k\,|A_\varepsilon(g)\cap A_\delta(h)|-a_\varepsilon a'_\delta,&
+ V^*_{\varepsilon\delta}&=(k-1)\big(|A_\varepsilon(g)\cap A_\delta(h)|-\varepsilon\cdot\delta\big)-(a_\varepsilon-\varepsilon)(a'_\delta-\delta),\\
+ V_2&=j\,|A_2(g)\cap A_2(h)|-a_2a'_2,&
+ V^*_2&=(j-1)\big(|A_2(g)\cap A_2(h)|-1\big)-(a_2-1)(a'_2-1).
+\end{align*}
+For $i\in A_1(g)\cap A_1(h)$ let $z_i=2$ if $g_i=h_i$ and $z_i=-1$ if not. For $i\in A_2(g)\cap A_2(h)$ let $z'_i=3$ if $g_i=h_i$ and $z'_i=-1$ if not. All other $z_i$ and $z'_i$ are zero. Put $Z=\sum_iz_i$ and $Z'=\sum_iz'_i$. The certificate consists of integer vectors $r_0,\dots,r_{14}$ that depend only on $k$, on the number of nonzero symbols of $g$, on $a_0+a_1$ and on $\min(a_0,2)$. Write $r_i$ for the vectors of $g$ and $r'_i$ for those of $h$. Then
+\begin{align*}
+ \Delta\,K(f,g,h)={}&r_0r'_0+\sum_{\varepsilon,\delta\in\{0,1\}}\big(r_{1+\varepsilon}r'_{1+\delta}\,V_{\varepsilon\delta}+r_{3+\varepsilon}r'_{3+\delta}\,Z\,V^*_{\varepsilon\delta}+r_{5+\varepsilon}r'_{5+\delta}\,Z'\,V_{\varepsilon\delta}\big)\\
+ &+r_7r'_7\,V_2+r_8r'_8\,Z+r_9r'_9\,Z'+r_{10}r'_{10}\,Z\,V_2+r_{11}r'_{11}\,Z'\,V^*_2\\
+ &+r_{12}r'_{12}\Big(Z^2-\sum_iz_i^2\Big)+r_{13}r'_{13}\,Z\,Z'+r_{14}r'_{14}\Big(Z'^2-\sum_iz_i'^2\Big),
+\end{align*}
+where products of vectors are inner products, $\Delta=3\cdot2^{36}$ for $D=7$ and $\Delta=3\cdot2^{34}$ for $D=8$. The vectors contain $2177$ integers for $D=7$ and $2673$ for $D=8$. They are listed in \lean{Seven} and \lean{Eight} as nested lists. Counting from $0$, the entry $[k][l][a_0+a_1][\min(a_0,2)][i]$ is $r_i$ for a word $g$ with $l$ nonzero symbols. Missing entries are zero, also at the end of a vector. The fields \texttt{scale}, \texttt{credit}, \texttt{share}, \texttt{outside} and \texttt{line} in these files are $\Delta$, $\Delta\gamma$, $\Delta\sigma$, $\Delta\mu$ and $\Delta\lambda$.
+
+\topic{Proof of (K1).}
+Call a symmetric function of $g$ and $h$ \emph{positive} if all its matrices on finite sets are positive semidefinite. Inner products $r_ir'_i$ are positive. Sums and, by Schur's theorem, products of positive functions are positive. If a function of pairs $(g,\varepsilon)$ and $(h,\delta)$ is positive, then so is its sum over $\varepsilon$ and $\delta$. Finally, for any functions $\varphi_i$ and any finite set $M$ the covariance
+\[
+ |M|\sum_{i\in M}\varphi_i(g)\varphi_i(h)-\sum_{i\in M}\varphi_i(g)\sum_{i\in M}\varphi_i(h)
+ =\frac12\sum_{i,l\in M}\big(\varphi_i(g)-\varphi_l(g)\big)\big(\varphi_i(h)-\varphi_l(h)\big)
+\]
+is positive. Now $V_{\varepsilon\delta}$ is the covariance over $I$ of the indicators of $i\in A_\varepsilon(g)$, as a function of $(g,\varepsilon)$ and $(h,\delta)$, and $V_2$ is the one over $J$ for $A_2$. Each $z_i$ with $i\in I$ is the covariance over the three symbols other than $0$ and $f_i$ of the indicators that $g_i$ equals the symbol. In the same way each $z'_i$ with $i\in J$ is a covariance over four symbols. So $Z$ and $Z'$ are positive.
+
+If $z_i\ne0$, then $i$ lies in $A_1(g)$ and $A_1(h)$, and $V^*_{\varepsilon\delta}$ is the covariance over $I\setminus\{i\}$. Hence $ZV^*_{\varepsilon\delta}$ is a sum over $i$ of products of two positive functions. The same holds for $Z'V^*_2$. Finally $Z^2-\sum_iz_i^2=\sum_{i\ne l}z_iz_l$ is positive, and so is the last bracket. This proves (K1) for all integer vectors $r_i$. In Lean this argument is in \lean{Gram} and \lean{Positive}.
+
+\topic{Proof of (K2) to (K5).}
+The value $K(f,g,h)$ does not change if we permute the positions, or the nonzero symbols at one position, in all three words at once. So it only depends on how many positions show each of the $15$ patterns of zeros and equalities in $(f_i,g_i,h_i)$. We check (K2) for all pattern counts with $k_f,k_g,k_h\in\{1,3,4,5\}$ in which every two words agree in at most one nonzero symbol, two virtual words have no common line, and rules 2, 3 and 7 hold. There are $6121$ such counts for $D=7$ and $6775$ for $D=8$, where the order of the three words matters. For (K3) the same conditions on two words leave $68$ and $72$ counts, again in order. (K4) needs four values and (K5) needs one. All of them hold \textbf{[check]}, for $D=7$ and for $D=8$. The checks are stated in \lean{Check} and carried out in \lean{Seven} and \lean{Eight}.
+
+The vectors come from a numerical solution of a semidefinite program with (K1) built in and (K2) to (K4) as constraints, rounded to integers. The proof does not depend on how they were found.
+
+\section*{Degree nine}
+
+Let $d(x)=9$, and let $T$ be the set of rich points on the nine lines. We show $|T|\le12$. For an edge $f$ avoiding $x$ let $L(f)$ be the set of lines that $f$ meets. For a set $S$ of five lines and a line $l\in S$ let $S^l$ consist of $l$ and the four lines outside $S$. Then $(S^l)^l=S$. We write $l(q)$ for the line of a point $q$.
+
+\smallskip\noindent
+\textbf{(B)}\enspace \emph{Let the edge $f$ avoid $x$ and meet the line $l$, and let $q\in T$ be a point of $l$ outside $f$. Then $|L(f)|=5$, and some edge $g$ through $q$ avoids $x$, is disjoint from $f$ and has $L(g)=L(f)^l$.} At least five edges other than $l\cup\{x\}$ pass through $q$. One of them, $g$, misses the four points of $f$ off $l$. It also misses $x$ and the point of $f$ on $l$. So $f$ and $g$ are disjoint. By (A) every line meets $f$ or $g$. Both meet $l$ and at most five lines, so $L(f)$ and $L(g)$ have five lines each and share only $l$.
+
+\smallskip
+Let $F$ be the set of edges $f$ that avoid $x$ and have $|L(f)|=5$. All points of such an edge are on lines. We call $L(f)$ its \emph{type}. By (A), two members of $F$ whose types share a line and do not cover all nine lines have a common point.
+
+\smallskip\noindent
+\textbf{(C)}\enspace \emph{If $q\ne q'$ are points of $T$ on one line, then at least five members of $F$ contain $q$.} Each of the five or more edges through $q$ other than $l(q)\cup\{x\}$ misses $q'$. By (B) it lies in $F$.
+
+\topic{Representatives.}
+Fix a set $S$ of five lines. Let $Q=Q_S$ be the set of points $q\in T$ on lines of $S$ for which $F$ has a member of type $S^{l(q)}$ through $q$. Choose one such member $a_q$ for each $q\in Q$. By (B), \emph{if $f\in F$ has type $S$, then $Q$ contains all points of $T$ on lines of $S$ that are not in $f$.} The set $a_q$ meets the lines of $S$ only in $q$, and it meets all four lines outside $S$. So the sets $a_q$ are different and two of them never share two points. If $q\ne r$, the types of $a_q$ and $a_r$ cover at most six lines, so $a_q$ and $a_r$ share a point. This point is on a line outside $S$.
+\begin{enumerate}\itemsep0pt\renewcommand{\labelenumi}{(\roman{enumi})}
+\item \emph{If one point $z$ on a line outside $S$ is in all sets $a_q$, then $|Q|\le4$.} Two sets that share $z$ meet any other line outside $S$ in different points, and such a line has four points.
+\item \emph{If $z$ is on a line outside $S$ and $z\notin a_{q_0}$ for some $q_0\in Q$, then at most three sets $a_q$ contain $z$.} Each of them shares a point with $a_{q_0}$ on one of the three other lines outside $S$. If $a_q$ and $a_r$ use the same line, they share the point of $a_{q_0}$ on it and also $z$, so $q=r$.
+\item \emph{$|Q|\le9$.} By (i) we may assume that no point as in (i) exists and that $Q$ is not empty. Fix $q_0\in Q$. Every other $a_q$ contains one of the four points of $a_{q_0}$ on lines outside $S$. By (ii) each of these four points is in at most two sets $a_q$ with $q\ne q_0$.
+\item \emph{Let $z\in T$ be on a line outside $S$. Then $z\notin a_q$ holds for at most two $q\in Q$, or all these $q$ are on one line.} Let $z\notin a_q$. By (B) there is $e\in F$ through $z$ whose type consists of $l(z)$ and $S\setminus\{l(q)\}$. Let $r\in Q$ with $z\notin a_r$ and $l(r)\ne l(q)$. Both $e$ and $a_r$ meet $l(z)$ and miss $l(q)$, so they share a point. It is not on $l(z)$, since $z\notin a_r$. The only other line on which it can be is $l(r)$, so it is $r$. Hence $e$ contains every such $r$.
+
+Now suppose $z\notin a_q$, $z\notin a_r$ and $l(q)\ne l(r)$. Let $e$ be the set above for $q$ and $e'$ the one for $r$. So $r\in e$ and $q\in e'$. Let $u\in Q$ be a third point with $z\notin a_u$. If $l(u)=l(q)$, then $e'$ contains $u$ and $q$, two points of one line. If $l(u)=l(r)$, the same holds for $e$, $u$ and $r$. Otherwise $e$ and $e'$ share $z$ and $u$, so $e=e'$. But $e'$ contains $q$, and $e$ misses $l(q)$. All three cases are impossible.
+\item \emph{If $T$ has two points $y\ne z$ on lines outside $S$, then $|Q|\le6$.} If $y$ or $z$ is in all $a_q$, use (i). Otherwise each of them is in at most three. If at most two sets $a_q$ miss $y$, or at most two miss $z$, then $|Q|\le5$. Otherwise by (iv) the $q$ with $y\notin a_q$ are all on one line $l$, and those with $z\notin a_q$ all on one line $l'$. If $l\ne l'$, every $a_q$ contains $y$ or $z$, so $|Q|\le6$. If $l=l'$, then $a_q$ contains both $y$ and $z$ for all $q$ off $l$. This happens for at most one $q$, since two sets $a_q$ never share two points, and $l$ has four points. So $|Q|\le5$.
+\item \emph{If each line has at most two points of $T$, and at least three points of $T$ are on lines outside $S$, then $|Q|\le4$.} Suppose $|Q|\ge5$ and take three such points. By (iv) at most two sets $a_q$ miss a given one of them. By (i) and (ii) at most three contain it. So $|Q|=5$, and each of the three points is in exactly three sets. Any two of the points are in at most one common set, since two sets $a_q$ never share two points. This needs at least $9-3=6$ sets, a contradiction.
+\end{enumerate}
+
+\topic{Counting.}
+Suppose $|T|\ge13$. For a set $S$ of lines let $t(S)$ count the points of $T$ on its lines, and let $t_l=t(\{l\})$. For $|S|=5$ and $l\in S$ we have
+\begin{equation}\label{count}
+ t(S)+t(S^l)=|T|+t_l.
+\end{equation}
+The points of $T$ on lines outside $S$ number $|T|-t(S)=t(S^l)-t_l$. If $F$ has two members of type $S$, they share at most one point, so $t(S)\le|Q_S|+1$.
+
+\smallskip\noindent
+\textbf{Step 1.}\enspace \emph{There are no $S$ and $l\in S$ with $t_l\ge2$ such that $F$ has two members of type $S$ and two of type $S^l$.} Suppose there are. Then $t(S)$ and $t(S^l)$ are at most $10$ by (iii). If $T$ has at most one point on lines outside $S$, then $|T|\le11$. The same holds for $S^l$. Otherwise (v) gives $t(S),t(S^l)\le7$, and $|T|\le7+7-2=12$ by \eqref{count}.
+
+\smallskip\noindent
+\textbf{Step 2.}\enspace \emph{Every line has at most two points of $T$.} Let $p,q,r\in T$ be three points of a line $l$. By (C) some $f\in F$ contains $p$. By (B) there are $g\ni q$ and $g'\ni r$ of type $L(f)^l$. By (B) for $g$ and $r$ there is $f'\ni r$ of type $L(f)$. Each member of $F$ has at most one point on $l$. So $f\ne f'$ and $g\ne g'$, which contradicts step 1.
+
+\smallskip\noindent
+\textbf{Step 3.}\enspace \emph{If $t_l=2$ and $l\in S$, then $F$ has at most one member of type $S$.} Suppose it has two. By (B) for one of them and a point of $T$ on $l$ outside it, there is $e\in F$ of type $R=S^l$. By step 1 it is the only one. Let $P$ be the set of points of $T$ on lines of $R$ outside $e$. Then $P\subseteq Q_R$. Two points $q\ne r$ of $P$ are never on the same line $l'$. Otherwise (B) for $a_q$ and $r$ gives a member of $F$ through $r$ of type $(R^{l'})^{l'}=R$. This is $e$, but $r\notin e$. So $|P|\le5$ and $t(R)\le5+|P|\le10$. Let $c=|T|-t(R)$ and $c'=|T|-t(S)$ count the points of $T$ on lines outside $R$ and outside $S$. By \eqref{count} we have $c=t(S)-2$ and $c'=t(R)-2$. Also $c\le8$ by step 2, and $t(S)\le|Q_S|+1$.
+
+If $c\le2$, then $|T|\le10+2$. If $c\ge3$ and $c'\le2$, then $|T|=t(R)+c\le4+8$. If $c\ge3$ and $c'\ge3$, then $|Q_R|\le4$ and $|Q_S|\le4$ by (vi). So $t(R)\le9$, $t(S)\le5$ and $c\le3$, and again $|T|\le12$.
+
+\smallskip\noindent
+\textbf{Step 4.}\enspace By step 2 and $|T|\ge13$ there are two lines $l\ne l'$ with two points of $T$ each. Let $p,q$ be the points of $T$ on $l$. Every $f\in F$ that meets $l'$ contains a point of $T$ on $l'$. Otherwise (B) gives, for each of the two points of $T$ on $l'$, a member of $F$ of type $L(f)^{l'}$ through it. These members are different, since each has only one point on $l'$. This contradicts step 3.
+
+By (C) there are five members $f_1,\dots,f_5$ of $F$ through $p$. By (B) there are $g_i\ni q$ in $F$ of type $L(f_i)^l$. Exactly one of $f_i$ and $g_i$ meets $l'$. It contains one of the two points of $T$ on $l'$. There are two choices for the set and two for the point. So two indices $i\ne j$ agree in both. If the sets are $f_i$ and $f_j$, they share $p$ and a point on $l'$, a contradiction. If they are $g_i$ and $g_j$, they share $q$ and a point on $l'$, so $g_i=g_j$. Then $f_i$ and $f_j$ have the same type, and this type contains $l$. By step 3 we get $f_i=f_j$, a contradiction.
+
+\smallskip
+Hence $|T|\le12$. This proves the last claim in \eqref{local}, and with it the theorem. \hfill$\square$
+
+\topic{What Lean checks.}
+Lean verifies the whole argument, not only the finite checks. The parts are \lean{Reduction} (weights and edges), \lean{Chart} and \lean{Local} (words and rules), \lean{Kernel}, \lean{Gram}, \lean{Positive}, \lean{Counts}, \lean{Check} and \lean{Bound} (the three-point bound), \lean{Seven} and \lean{Eight} (the tables and their checks), \lean{Load} (values and loads), \lean{Frame}, \lean{Twelve} and \lean{Nine} (degree nine), \lean{Quarter} (the theorem) and \lean{Sharp} (the example).
+\end{document}
