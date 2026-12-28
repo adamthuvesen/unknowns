@@ -1,23 +1,28 @@
-# Towards 5/4 for 3-crowns in five-element sets
+# The sharp bound for five-element sets without a 3-crown
 
-The bound $4m \le 5(n-s)$ for five-element sets without a 3-crown is open. Here $m$ sets lie on $n$ points, any two sets share at most one point, and $s$ points belong to at least ten sets each. This folder proves the bound under an extra condition. Our best bound without a condition is [13/10](../five/).
+A 3-crown consists of three pairwise disjoint sets and a fourth meeting all three. Suppose $m$ five-element sets on $n$ points avoid a 3-crown, and any two sets share at most one point. If $s$ points belong to at least ten sets each, then
 
-Write $d(x)$ for the number of sets that contain $x$. The neighbors of $x$ are the points that share a set with $x$.
+$$
+4m \le 5(n-s).
+$$
 
-**Theorem 1.** The bound $4m \le 5(n-s)$ holds if every point $x$ satisfies both inequalities below. Both sums run over the neighbors $y$ of $x$.
+This proves [Adak and Verma's Conjecture 9](https://arxiv.org/html/2607.16854v3#S2) for $r=5$. The factor 5/4 cannot be lowered. Take four disjoint affine planes of order four and extend each line by a point for its direction, using the same five direction points for all planes. This gives 80 sets on 69 points, five of them in 16 sets each, and $4\cdot 80=5(69-5)$.
 
-- If $d(x)=7$, then $\sum_y (\min(d(y),9)-5) \le 32$.
-- If $d(x)=8$, then $\sum_y (\min(d(y),9)-5) \le 29$.
+[Lean theorem](Quarter.lean) · [Example](Sharp.lean)
 
-**Theorem 2.** If no point belongs to exactly seven or exactly eight sets, then $4m \le 5(n-s)$.
-
-We do not know whether the two inequalities always hold.
-
-[Lean theorems](Quarter.lean)
+The proof uses a computer-found certificate. Lean checks it in exact integer arithmetic. There is no separate written proof beyond the outline below. The [proof of 13/10](../five/) is shorter and needs no such certificate.
 
 ## Proof outline
 
-1. **[Reduction](Reduction.lean).** Points in seven, eight or nine sets pass weight to the other points of their sets. A finite check over the five degrees in a set shows that every set covers what its points ask. This leaves one inequality at each point in seven, eight or nine sets.
-2. **[Points in nine sets](Nine.lean).** Such a point has at most 12 neighbors that belong to six or more sets. A set $f$ that avoids $x$ and meets one of the nine sets at $x$ has a disjoint partner through any other rich point there. The absence of a 3-crown then fixes which of the nine sets the partner meets. [Frame](Frame.lean) and [Twelve](Twelve.lean) turn this into the count of 12.
+Write $d(x)$ for the number of sets that contain $x$.
 
-After [setup](../../README.md#verify), run `just quarter`.
+1. **[Reduction](Reduction.lean).** Points in seven, eight or nine sets pass weight to the other points of their sets. A finite check over the five degrees in a set shows that every set covers what its points ask. This leaves one inequality at each point $x$ with $d(x)$ equal to seven, eight or nine.
+2. **[Points in nine sets](Nine.lean).** Such a point has at most 12 neighbors that belong to six or more sets. The proof is a case analysis in [Frame](Frame.lean) and [Twelve](Twelve.lean).
+3. **[Words](Chart.lean).** Let $D=d(x)$ be seven or eight. The sets through $x$ give $D$ disjoint lines of four points. A set that avoids $x$ meets each line in at most one point, so it becomes a word of length $D$ with symbols 0 to 4, where 0 means that it misses the line.
+4. **[Rules](Local.lean).** Two words agree in at most one nonzero symbol. If two sets meet a common line and both miss some line, the absence of a 3-crown makes them share a point. Sets that meet at most two lines are replaced by one word with a single nonzero symbol on each line they meet.
+5. **[Three-point bound](Bound.lean).** For a word $f$, sum a [kernel](Kernel.lean) in $f,g,h$ over all pairs $g,h$ of words. The sum is [never negative](Positive.lean), because the kernel is a combination of squares. The terms are chosen so that three different words that obey the rules contribute at most zero. Only single words and pairs remain, and these give the bound on the sum of the word lengths.
+6. **[Load](Load.lean).** That bound implies the inequality of step 1.
+
+The kernels for [seven](Seven.lean) and [eight](Eight.lean) lines are integer tables. They come from a rounded numerical solution of a semidefinite program. Lean does not rely on the solver: it checks [every admissible pattern](Check.lean) of three words against the integers.
+
+After [setup](../../README.md#verify), run `just quarter`. The two tables need about 4 GB of memory.

@@ -10,7 +10,7 @@ The estimate holds uniformly in $n$. [Ramani, Corollary 10.1](https://arxiv.org/
 
 The proof groups sets into families in which most pairs intersect. Counting pairs of points across these families gives the bound. The [explicit threshold](FiniteBound.lean) is too large to give useful estimates for small $r$.
 
-The exact bound $m\le r(n-s)/(r-1)$ remains open in general. We prove it [for four-element sets](../four/).
+The exact bound $m\le r(n-s)/(r-1)$ remains open in general. We prove it for [four-element](../four/) and [five-element](../quarter/) sets.
 
 [Proof](crown.pdf) · [TeX](crown.tex) · [Lean theorem](Limit.lean)
 
