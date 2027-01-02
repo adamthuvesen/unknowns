@@ -58,7 +58,12 @@ jobs:
           TARGETS: ${{ matrix.targets }}
         run: |
           read -ra recipes <<< "$TARGETS"
-          just "${recipes[@]}"
+          # Each of these recipes builds in its own temporary directory.
+          # Degree and Quarter already use all four cores.
+          case "${recipes[0]}" in
+            four|five|crown|uniform) printf '%s\0' "${recipes[@]}" | xargs -0 -P 2 -n 1 just ;;
+            *) just "${recipes[@]}" ;;
+          esac
 
   batches:
     needs: plan
@@ -97,7 +102,7 @@ jobs:
           pattern: checked-${{ github.run_attempt }}-*
           path: ${{ runner.temp }}/checked
           merge-multiple: true
-      - name: Regenerate inputs, check controls and replay the assembled proof
+      - name: Regenerate inputs and replay the assembled proof
         run: bash bounds/verify.sh assemble "$RUNNER_TEMP/checked"
 
   # Preserve the original check name and fail closed on missing job results.
