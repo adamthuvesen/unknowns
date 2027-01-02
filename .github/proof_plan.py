@@ -9,7 +9,7 @@ from urllib.request import urlopen
 # The verify scripts and their dependency closures were inspected at this commit.
 # Include changes since this revision even after they merge. This way new readers,
 # imports or generated inputs cannot silently make the graph stale.
-REVIEWED = "0253a1f0e51a911bd4d39c210b767072303af0fd"
+REVIEWED = "f1fcf9265318a0dd9b5b0c41f3649368657bd05e"
 GROUPS = ("hexagon", "quarter", "degree crosscheck", "four five crown uniform")
 CONSUMERS = {
     "crown": {"crown", "four", "five", "quarter", "uniform"},
