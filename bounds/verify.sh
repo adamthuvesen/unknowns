@@ -19,7 +19,9 @@ for name in "${modules[@]}"; do
   echo "Checking $name"
   lean -DwarningAsError=true -o "$out/hexagon/$name.olean" "hexagon/$name.lean"
 done
-if [[ $mode == full || $mode == assemble ]]; then
+# Replay is already available on each worker. Fail on bad controls before
+# the first batch instead of waiting for the final assembly job.
+if [[ $mode == full || ( $mode == batch && $2 == 0 ) ]]; then
   lean -DwarningAsError=true --run hexagon/Controls.lean
 fi
 
