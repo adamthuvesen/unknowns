@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       targets: ${{ steps.plan.outputs.targets }}
+      hexagon: ${{ steps.plan.outputs.hexagon }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,19 +35,24 @@ jobs:
         targets: ${{ fromJSON(needs.plan.outputs.targets) }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - &just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+      - &uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: latest-known
           require-checksums: true
-      - name: Install elan
+      - &elan
+        name: Install elan
         run: |
           curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - run: just bounds-setup
+      - &setup
+        run: just bounds-setup
       - name: Verify proof group
         env:
           TARGETS: ${{ matrix.targets }}
@@ -54,14 +60,57 @@ jobs:
           read -ra recipes <<< "$TARGETS"
           just "${recipes[@]}"
 
+  batches:
+    needs: plan
+    if: needs.plan.outputs.hexagon == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: [0, 1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *just
+      - *uv
+      - *elan
+      - *setup
+      - name: Compile and replay assigned batches
+        run: bash bounds/verify.sh batch ${{ strategy.job-index }} ${{ strategy.job-total }} "$RUNNER_TEMP/checked"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checked-${{ github.run_attempt }}-${{ matrix.worker }}
+          path: ${{ runner.temp }}/checked
+          if-no-files-found: error
+          retention-days: 1
+
+  assemble:
+    needs: batches
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *just
+      - *uv
+      - *elan
+      - *setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: checked-${{ github.run_attempt }}-*
+          path: ${{ runner.temp }}/checked
+          merge-multiple: true
+      - name: Regenerate inputs, check controls and replay the assembled proof
+        run: bash bounds/verify.sh assemble "$RUNNER_TEMP/checked"
+
   # Preserve the original check name and fail closed on missing job results.
   verify:
-    needs: [plan, proofs]
+    needs: [plan, proofs, batches, assemble]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Require all selected proofs
         env:
+          HEXAGON: ${{ needs.plan.outputs.hexagon }}
+          BATCHES: ${{ needs.batches.result }}
+          ASSEMBLY: ${{ needs.assemble.result }}
           PLAN: ${{ needs.plan.result }}
           TARGETS: ${{ needs.plan.outputs.targets }}
           PROOFS: ${{ needs.proofs.result }}
@@ -72,3 +121,8 @@ jobs:
           else
             [[ "$PROOFS" == success ]]
           fi
+          case "$HEXAGON" in
+            true) [[ "$BATCHES" == success && "$ASSEMBLY" == success ]] ;;
+            false) [[ "$BATCHES" == skipped && "$ASSEMBLY" == skipped ]] ;;
+            *) exit 1 ;;
+          esac
