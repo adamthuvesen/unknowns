@@ -9,7 +9,7 @@ from urllib.request import urlopen
 # The verify scripts and their dependency closures were inspected at this commit.
 # Include changes since this revision even after they merge. This way new readers,
 # imports or generated inputs cannot silently make the graph stale.
-REVIEWED = "cfd7a06f93848f1541a1de600af4caad9afa0730"
+REVIEWED = "0253a1f0e51a911bd4d39c210b767072303af0fd"
 GROUPS = ("hexagon", "quarter", "degree crosscheck", "four five crown uniform")
 CONSUMERS = {
     "crown": {"crown", "four", "five", "quarter", "uniform"},
@@ -41,7 +41,7 @@ def plan(reviewed, head, base):
         return list(GROUPS)
 
     changed = changes(base, head)
-    # This planner and workflow are new since REVIEWED. Changes to them on
+    # Ignore planner-only drift after a verified merge. Changes on
     # the PR itself still force the full matrix.
     changed |= changes(reviewed, head) - {
         ".github/proof_plan.py",
@@ -108,6 +108,11 @@ def verified_base():
     return None
 
 
+def schedule(targets):
+    # The fallback recipe still runs the entire original local verification.
+    return [t for t in targets if t != "hexagon"], "hexagon" in targets
+
+
 if __name__ == "__main__":
     try:
         targets = plan(tree(REVIEWED), tree("HEAD"), verified_base())
@@ -121,5 +126,7 @@ if __name__ == "__main__":
         print(f"Cannot establish inputs, running just verify: {error}")
         targets = ["verify"]
     print(f"Proof groups to run: {targets}")
+    targets, hexagon = schedule(targets)
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
         print(f"targets={json.dumps(targets)}", file=out)
+        print(f"hexagon={json.dumps(hexagon)}", file=out)

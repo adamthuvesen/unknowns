@@ -1,6 +1,6 @@
 import unittest
 
-from proof_plan import GROUPS, REVIEWED, plan, successful_push
+from proof_plan import GROUPS, REVIEWED, plan, schedule, successful_push
 
 
 class ProofPlan(unittest.TestCase):
@@ -37,6 +37,16 @@ class ProofPlan(unittest.TestCase):
         self.assertTrue(successful_push(run, REVIEWED))
         for key in run:
             self.assertFalse(successful_push({**run, key: "other"}, REVIEWED))
+
+    def test_schedule(self):
+        self.assertEqual(schedule(["verify"]), (["verify"], False))
+        self.assertEqual(schedule([]), ([], False))
+        self.assertEqual(schedule(["degree"]), (["degree"], False))
+        self.assertEqual(schedule(["hexagon"]), ([], True))
+        self.assertEqual(
+            schedule(GROUPS),
+            (["quarter", "degree crosscheck", "four five crown uniform"], True),
+        )
 
     def test_fallbacks(self):
         self.assertEqual(plan(self.base, self.base, None), list(GROUPS))
